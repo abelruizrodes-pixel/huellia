@@ -1,0 +1,8 @@
+{
+  "runtime": "typescript",
+  "platformVersion": 31,
+  "entry": "client/dist/index.html",
+  "name": "Landing — Dije localizador para mascotas",
+  "slug": "landing-dije-localizador-para-mascotas",
+  "managedCronJobs": []
+}
