@@ -1,0 +1,70 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700;800&display=swap');
+@import "tailwindcss";
+@import "tailwindcss-safe-area";
+
+@theme {
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
+  --text-lg: 18px;
+  --text-lg--line-height: 28px;
+  --text-xl: 20px;
+  --text-xl--line-height: 28px;
+  --text-2xl: 24px;
+  --text-2xl--line-height: 32px;
+  --text-3xl: 30px;
+  --text-3xl--line-height: 36px;
+  --text-4xl: 36px;
+  --text-4xl--line-height: 40px;
+  --text-5xl: 48px;
+  --text-5xl--line-height: 52px;
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-body: "Manrope", system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #141311;
+  --bg-soft: #1c1a17;
+  --surface: #f4efe8;
+  --surface-soft: #ece5d9;
+  --text: #f4efe8;
+  --text-on-light: #1c1a17;
+  --dim: #a89f92;
+  --dim-on-light: #6f6659;
+  --border: #35312b;
+  --border-on-light: #d8cfbf;
+  --accent: #c8c9cc;
+  --gold: #a98c5f;
+  --gold-bright: #c9a86a;
+  --radius: 14px;
+  --space-surface: var(--surface);
+  --space-surface-alt: var(--bg-soft);
+  --space-muted: var(--dim);
+  --space-border: var(--border);
+  --space-accent: var(--gold);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Phone tap targets: at least 32px tall. */
+@layer base {
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) {
+    min-height: 2rem;
+  }
+}
