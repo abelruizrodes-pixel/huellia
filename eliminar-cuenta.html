@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eliminar cuenta y datos — HUELLIA</title>
+<style>
+  :root{
+    --bg:#faf5ec; --ink:#2c231a; --gold:#c9a86a; --card:#fffdf8;
+    --soft:#f1e7d6; --muted:#6f5f4b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:Georgia,'Times New Roman',serif;line-height:1.65;}
+  header{text-align:center;padding:2.6rem 1rem 1.2rem;}
+  .mark{display:inline-flex;align-items:center;justify-content:center;
+    width:74px;height:74px;border-radius:50%;
+    border:3px solid var(--gold);background:var(--ink);
+    color:var(--gold);font-size:2rem;}
+  h1{font-size:2rem;margin:.7rem 0 .2rem;letter-spacing:.14em;}
+  .sub{color:var(--muted);font-style:italic;margin:0;}
+  main{max-width:760px;margin:0 auto;padding:1rem 1.1rem 3rem;}
+  .card{background:var(--card);border:1px solid var(--soft);
+    border-radius:18px;padding:1.4rem 1.6rem;margin:1.1rem 0;
+    box-shadow:0 2px 10px rgba(44,35,26,.05);}
+  h2{font-size:1.2rem;margin:.1rem 0 .6rem;color:var(--ink);
+    border-bottom:2px solid var(--gold);display:inline-block;padding-bottom:.15rem;}
+  p,li{font-size:1rem;}
+  ol,ul{padding-left:1.3rem;}
+  li{margin:.35rem 0;}
+  a{color:#8a6d35;}
+  .fine{color:var(--muted);font-size:.9rem;}
+  label{display:block;margin:.8rem 0 .25rem;font-weight:bold;}
+  input,textarea{width:100%;padding:.6rem .7rem;border:1px solid var(--gold);
+    border-radius:10px;background:#fff;font:inherit;color:var(--ink);}
+  button{margin-top:1rem;background:var(--ink);color:var(--gold);
+    border:2px solid var(--gold);border-radius:999px;
+    padding:.7rem 1.6rem;font:inherit;cursor:pointer;}
+  footer{text-align:center;color:var(--muted);font-size:.88rem;
+    padding:0 1rem 2.4rem;}
+</style>
+</head>
+<body>
+<header>
+  <div class="mark">🐾</div>
+  <h1>HUELLIA</h1>
+  <p class="sub">El dije de tu mascota</p>
+</header>
+<main>
+  <div class="card">
+    <h2>Eliminar tu cuenta y tus datos</h2>
+    <p>Última actualización: 3 de diciembre de 2026.</p>
+    <p>HUELLIA funciona sin registro: no hay una cuenta con contraseña. Tus
+    datos son el perfil de tu mascota, el pedido de activación y los
+    registros que hayas creado en la app (paseos, salud, alimentación,
+    vitalidad y álbum). Puedes borrarlos por completo en cualquier momento,
+    de dos maneras:</p>
+  </div>
+
+  <div class="card">
+    <h2>Opción 1 — Desde la app (inmediato)</h2>
+    <ol>
+      <li>Abre la app HUELLIA.</li>
+      <li>Ve a «Ajustes y tiendas» y baja hasta la sección Legal.</li>
+      <li>Toca <strong>«Borrar mi perfil y mi pedido de este
+      dispositivo»</strong> y confirma.</li>
+    </ol>
+    <p>Esto borra el perfil creado y el pedido de activación guardados en
+    ese navegador o dispositivo. Como dice la propia app: la foto impresa en
+    tu dije no cambia; si además quieres <strong>desactivar el dije</strong>
+    (que su QR deje de mostrar tu perfil), escríbenos con tu código de
+    activación como se indica en la opción 2.</p>
+  </div>
+
+  <div class="card">
+    <h2>Opción 2 — Por correo electrónico</h2>
+    <p>Si ya no tienes acceso a la app o quieres que desactivemos también el
+    perfil público de tu dije, envíanos la solicitud con el formulario de
+    abajo o directamente a
+    <a href="mailto:info@weluxhub.com">info@weluxhub.com</a> indicando:</p>
+    <ul>
+      <li>Tu <strong>código de activación</strong> (está en la tarjeta que
+      venía en la caja de tu dije).</li>
+      <li>El nombre de tu mascota, tal como aparece en su perfil.</li>
+      <li>Que quieres el borrado completo de tus datos.</li>
+    </ul>
+    <p>Tramitaremos el borrado en un plazo máximo de 30 días y te lo
+    confirmaremos por correo. El borrado es completo e irreversible: perfil
+    público, pedido vinculado y registros asociados.</p>
+
+    <form id="delForm">
+      <label for="code">Código de activación</label>
+      <input id="code" name="code" type="text" placeholder="Ej.: HUELLIA-XXXXXX" required>
+      <label for="pet">Nombre de tu mascota</label>
+      <input id="pet" name="pet" type="text" placeholder="Nombre del perfil" required>
+      <label for="notes">Algo más que debamos saber (opcional)</label>
+      <textarea id="notes" name="notes" rows="3"></textarea>
+      <button type="submit">Enviar la solicitud por correo</button>
+      <p class="fine">El botón abre tu programa de correo con la solicitud
+      ya redactada, dirigida a info@weluxhub.com. No se envía nada hasta que
+      tú le des a enviar en tu correo.</p>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>Qué se borra y qué no</h2>
+    <ul>
+      <li><strong>Se borra:</strong> el perfil público de tu mascota (nombre,
+      foto, especie y teléfono de contacto), el pedido de activación
+      vinculado y tus registros de paseos, salud, alimentación, vitalidad y
+      álbum.</li>
+      <li><strong>No cambia:</strong> el dije físico que ya tienes — su foto
+      impresa bajo la resina y su QR grabado siguen en el dije; lo que se
+      desactiva es el perfil al que apunta el QR.</li>
+      <li><strong>Ubicación del dije:</strong> la gestionan Apple Find My o
+      Google Find Hub, según la red que elegiste; para desvincular el dije
+      de tu cuenta de Apple o Google, hazlo en la app Encontrar (Apple) o
+      Encontrar mi dispositivo (Google) de tu móvil.</li>
+      <li><strong>Datos de compra:</strong> los justificantes de pago y
+      facturación se conservan el tiempo que exija la normativa fiscal y
+      contable de Luxemburgo, sin usarse para ningún otro fin.</li>
+    </ul>
+    <p class="fine">Responsable: WeLux Digital Services S.à r.l-S, 17A, Rue
+    du Lavoir, L-3358 Leudelange, Luxemburgo · RCS B313430 ·
+    info@weluxhub.com. Más información en la
+    <a href="privacidad.html">Política de privacidad</a>.</p>
+  </div>
+</main>
+<footer>HUELLIA — Su foto en el dije. Su ubicación en tu móvil.</footer>
+<script>
+document.getElementById('delForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  var code = document.getElementById('code').value.trim();
+  var pet  = document.getElementById('pet').value.trim();
+  var notes= document.getElementById('notes').value.trim();
+  var body = 'Solicito el borrado completo de mis datos de HUELLIA.\n\n'
+    + 'Código de activación: ' + code + '\n'
+    + 'Nombre de mi mascota: ' + pet + '\n'
+    + (notes ? 'Notas: ' + notes + '\n' : '')
+    + '\nQuiero que se elimine el perfil público, el pedido vinculado y '
+    + 'todos los registros asociados, y que se desactive el dije.';
+  window.location.href = 'mailto:info@weluxhub.com'
+    + '?subject=' + encodeURIComponent('HUELLIA — Solicitud de borrado de datos')
+    + '&body=' + encodeURIComponent(body);
+});
+</script>
+</body>
+</html>
