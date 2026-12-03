@@ -42,6 +42,13 @@ img{display:block;max-width:100%}
 .card{background:var(--surface);border:2px solid var(--border);border-radius:var(--radius);padding:1rem;box-shadow:0 2px 14px rgba(122,92,56,.10)}
 @media(min-width:640px){.card{padding:1.25rem}}
 .chip{display:inline-flex;align-items:center;gap:.25rem;border-radius:999px;padding:.3rem .75rem;font-size:.75rem;font-weight:800;background:var(--surface-soft)}
+.chip[style*="background:#"]{color:#38312a}
+.stat-box[style*="background:#"]{color:#38312a}
+.feature-list{display:flex;flex-direction:column;gap:.6rem;text-align:left}
+.feature-item{display:flex;gap:.8rem;align-items:flex-start;border-radius:1.4rem;padding:.85rem 1rem;color:#38312a}
+.feature-item .f-ic{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;width:2.5rem;height:2.5rem;border-radius:999px;background:rgba(255,253,248,.8);color:#8a4b2a}
+.feature-item .f-title{font-family:var(--font-display);font-weight:700;font-size:1.02rem;line-height:1.25}
+.feature-item .f-desc{font-size:.875rem;line-height:1.5;color:#6f5f4b;margin-top:.15rem}
 .input{width:100%;border-radius:1rem;border:2px solid var(--border);background:var(--surface);padding:.55rem .75rem;font-size:1rem;font-family:inherit;color:var(--text);outline:none}
 .input:focus{border-color:var(--accent)}
 label.field{display:block}
@@ -90,11 +97,11 @@ a.tel{color:var(--teal);font-weight:800}
       <h1 class="font-display" style="font-size:2.25rem;font-weight:800;line-height:1.1">Bienvenidos a HUELLIA</h1>
       <p style="margin:.6rem auto 0;max-width:28rem;color:var(--dim);line-height:1.6">Crea el perfil de tu mascota: quien escanee el QR de su dije verá su ficha y podrá llamarte, y tú llevarás aquí sus paseos, su salud, sus comidas y sus fotos.</p>
     </div>
-    <div style="display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center">
-      <span class="chip" style="background:#f6e2d4">Perfil público del QR</span>
-      <span class="chip" style="background:#e4e7d6">Paseos con GPS del móvil</span>
-      <span class="chip" style="background:#f4e8c8">Salud y vacunas</span>
-      <span class="chip" style="background:#efe7da">Comidas y vitalidad</span>
+    <div class="feature-list" aria-label="Qué incluye la app">
+      <div class="feature-item" style="background:#f6e2d4"><span class="f-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M18 18h3v3h-3z"/></svg></span><div><p class="f-title">Perfil público del QR</p><p class="f-desc">Quien escanee el QR del dije verá el nombre de tu mascota, tu teléfono y tu mensaje por si se pierde, para poder llamarte.</p></div></div>
+      <div class="feature-item" style="background:#e4e7d6"><span class="f-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span><div><p class="f-title">Paseos</p><p class="f-desc">Registra cada salida con el GPS de tu móvil y suma los kilómetros que tu mascota camina al día.</p></div></div>
+      <div class="feature-item" style="background:#f4e8c8"><span class="f-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></span><div><p class="f-title">Salud</p><p class="f-desc">Sus vacunas, su veterinario, sus alergias y sus próximas citas, todo guardado en su historial.</p></div></div>
+      <div class="feature-item" style="background:#efe7da"><span class="f-ic"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18a9 6.5 0 0 1-18 0z"/><path d="M8 8c0-1.5 1-1.5 1-3"/><path d="M13 8c0-1.5 1-1.5 1-3"/></svg></span><div><p class="f-title">Alimentación y vitalidad</p><p class="f-desc">Qué come, cuánto y cuándo, y cómo está cada día de energía y de apetito.</p></div></div>
     </div>
     <section class="card">
       <form id="createForm" class="stack"></form>
@@ -301,7 +308,7 @@ function renderPerfil(){
   var el = document.getElementById("tab-perfil");
   var age = ageText(p.birth_date);
   var speciesLabel = p.species==="perro"?"Perro":p.species==="gato"?"Gato":"Mascota";
-  var chips = '<span class="chip">'+speciesLabel+'</span>'
+  var chips = '<span class="chip" style="background:#ece5d3">'+speciesLabel+'</span>'
     + (p.breed? '<span class="chip" style="background:#f4e8cf">'+esc(p.breed)+'</span>':"")
     + (age? '<span class="chip" style="background:#e4e7d6">'+esc(age)+'</span>':"")
     + (p.sex? '<span class="chip" style="background:#efe7da">'+esc(p.sex)+'</span>':"")
@@ -324,7 +331,7 @@ function renderPerfil(){
     +     '<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:.5rem"><h2 class="font-display" style="font-size:2.25rem;font-weight:800;line-height:1">'+esc(p.name)+'</h2><span style="color:var(--teal)">'+pawSVG("")+'</span></div>'
     +     '<div style="display:flex;flex-wrap:wrap;gap:.5rem">'+chips+'</div>'
     +     (p.about? '<p style="line-height:1.6">'+esc(p.about)+'</p>':"")
-    +     (p.lost_message? '<div style="border:2px dashed var(--sun);background:#faf2dc;border-radius:1rem;padding:.75rem"><p class="font-display" style="font-weight:700">¿Me has encontrado?</p><p style="font-size:.9rem;margin-top:.25rem">'+esc(p.lost_message)+'</p></div>':"")
+    +     (p.lost_message? '<div style="border:2px dashed var(--sun);background:#faf2dc;color:#38312a;border-radius:1rem;padding:.75rem"><p class="font-display" style="font-weight:700">¿Me has encontrado?</p><p style="font-size:.9rem;margin-top:.25rem">'+esc(p.lost_message)+'</p></div>':"")
     +     (p.allergies? '<p class="err">Ojo, alergias: '+esc(p.allergies)+'</p>':"")
     +     (p.contact_phone
         ? '<a href="tel:'+esc(p.contact_phone.replace(/\s/g,""))+'" class="btn-primary" style="text-decoration:none;display:flex;align-items:center;justify-content:center;gap:.5rem;text-align:center">'+I.phone+' Llamar a '+esc(p.owner_name||"su familia")+'</a>'
@@ -369,9 +376,9 @@ function renderPanel(){
   el.innerHTML =
     '<h2 class="font-display" style="font-size:1.8rem;font-weight:800">¿Cómo está '+esc(p.name)+' hoy?</h2>'
     + '<div class="grid3">'
-    +   '<button type="button" id="statWalks" class="stat-box" style="background:#faf1e3;border-color:#eddcc8;cursor:pointer;text-align:left"><span style="color:var(--accent)">'+I.activity+'</span><p class="font-display" style="font-size:1.2rem;font-weight:800;margin-top:.25rem">'+fmtKm(totalM)+'</p><p style="font-size:.75rem;font-weight:800;color:var(--dim)">'+state.walks.length+' paseos</p></button>'
-    +   '<div class="stat-box" style="background:#faf3e0;border-color:#f0e2c4"><span style="color:#b07e2b">'+I.bowl+'</span><p class="font-display" style="font-size:1.2rem;font-weight:800;margin-top:.25rem">'+feedToday+(p.feedings_per_day?"/"+p.feedings_per_day:"")+'</p><p style="font-size:.75rem;font-weight:800;color:var(--dim)">comidas hoy</p></div>'
-    +   '<div class="stat-box" style="background:#f1f2e8;border-color:#dce0ce"><span style="color:var(--teal)">'+I.heart+'</span><p class="font-display" style="font-size:1.2rem;font-weight:800;margin-top:.25rem">'+(avg!=null? avg.toFixed(1).replace(".",",")+"/5" : "—")+'</p><p style="font-size:.75rem;font-weight:800;color:var(--dim)">energía (7 días)</p></div>'
+    +   '<button type="button" id="statWalks" class="stat-box" style="background:#faf1e3;color:#38312a;border-color:#eddcc8;cursor:pointer;text-align:left"><span style="color:var(--accent)">'+I.activity+'</span><p class="font-display" style="font-size:1.2rem;font-weight:800;margin-top:.25rem">'+fmtKm(totalM)+'</p><p style="font-size:.75rem;font-weight:800;color:#6f5f4b">'+state.walks.length+' paseos</p></button>'
+    +   '<div class="stat-box" style="background:#faf3e0;color:#38312a;border-color:#f0e2c4"><span style="color:#b07e2b">'+I.bowl+'</span><p class="font-display" style="font-size:1.2rem;font-weight:800;margin-top:.25rem">'+feedToday+(p.feedings_per_day?"/"+p.feedings_per_day:"")+'</p><p style="font-size:.75rem;font-weight:800;color:#6f5f4b">comidas hoy</p></div>'
+    +   '<div class="stat-box" style="background:#f1f2e8;color:#38312a;border-color:#dce0ce"><span style="color:var(--teal)">'+I.heart+'</span><p class="font-display" style="font-size:1.2rem;font-weight:800;margin-top:.25rem">'+(avg!=null? avg.toFixed(1).replace(".",",")+"/5" : "—")+'</p><p style="font-size:.75rem;font-weight:800;color:#6f5f4b">energía (7 días)</p></div>'
     + '</div>'
     + (next? '<button type="button" id="nextHealthBtn" style="text-align:left;width:100%;cursor:pointer" class="card"><p class="font-display" style="font-weight:700">Próxima cita de salud</p><p style="font-size:.9rem;margin-top:.25rem">'+esc(next.title)+' — '+fmtDay(next.next_date)+'</p></button>':"")
     /* Vitalidad */
@@ -443,7 +450,7 @@ function renderPaseos(){
   el.innerHTML =
     '<h2 class="font-display" style="font-size:1.8rem;font-weight:800">Los paseos de '+esc(p.name)+'</h2>'
     + '<section class="card">'+recHtml+'<p class="err hidden" id="walkGeoError" style="margin-top:.75rem"></p></section>'
-    + '<div class="grid2"><div class="stat-box" style="background:#f1f2e8;border-color:#dce0ce;text-align:center"><p class="font-display" style="font-size:1.4rem;font-weight:800">'+fmtKm(totalM)+'</p><p style="font-size:.75rem;font-weight:800;color:var(--dim)">distancia total</p></div><div class="stat-box" style="background:#faf5eb;text-align:center"><p class="font-display" style="font-size:1.4rem;font-weight:800">'+fmtDur(totalSec)+'</p><p style="font-size:.75rem;font-weight:800;color:var(--dim)">tiempo de paseo</p></div></div>'
+    + '<div class="grid2"><div class="stat-box" style="background:#f1f2e8;border-color:#dce0ce;text-align:center"><p class="font-display" style="font-size:1.4rem;font-weight:800">'+fmtKm(totalM)+'</p><p style="font-size:.75rem;font-weight:800;color:#6f5f4b">distancia total</p></div><div class="stat-box" style="background:#faf5eb;color:#38312a;text-align:center"><p class="font-display" style="font-size:1.4rem;font-weight:800">'+fmtDur(totalSec)+'</p><p style="font-size:.75rem;font-weight:800;color:#6f5f4b">tiempo de paseo</p></div></div>'
     + '<section class="card"><h3 class="font-display" style="font-size:1.1rem;font-weight:700">¿Paseo sin GPS? Añádelo a mano</h3>'
     + '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.75rem;margin-top:.75rem"><label class="field"><span>Día</span><input type="date" id="mw-date" class="input" value="'+todayKey()+'" /></label><label class="field"><span>Distancia (km)</span><input id="mw-km" class="input" inputmode="decimal" placeholder="2,5" /></label><label class="field"><span>Minutos</span><input id="mw-min" class="input" inputmode="numeric" placeholder="40" /></label></div>'
     + '<label class="field" style="margin-top:.75rem"><span>Nota</span><input id="mw-note" class="input" placeholder="Por el río, con su amigo Toby…" /></label>'
@@ -534,7 +541,7 @@ function renderSalud(){
     + (p.weight_kg!=null? '<p>Peso de referencia: <strong>'+p.weight_kg+' kg</strong></p>':"")+'</div></section>'
     + '<section class="card"><h3 class="font-display" style="font-size:1.1rem;font-weight:700">Anotar algo de salud</h3>'
     + '<div style="display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.75rem" id="kindSeg">'
-    + Object.keys(HEALTH_KINDS).map(function(key){ var k=HEALTH_KINDS[key]; var active=healthKind===key; return '<button type="button" class="seg-kind" data-kind="'+key+'" style="'+(active? "background:"+k.color+";color:#fff" : "background:"+k.bg+";color:var(--text)")+'">'+k.label+'</button>'; }).join("")
+    + Object.keys(HEALTH_KINDS).map(function(key){ var k=HEALTH_KINDS[key]; var active=healthKind===key; return '<button type="button" class="seg-kind" data-kind="'+key+'" style="'+(active? "background:"+k.color+";color:#fff" : "background:"+k.bg+";color:#38312a")+'">'+k.label+'</button>'; }).join("")
     + '</div>'
     + '<label class="field" style="margin-top:.75rem"><span>¿Qué pasó? *</span><input id="h-title" class="input" placeholder="Vacuna de la rabia, revisión…" /></label>'
     + '<div class="grid2" style="margin-top:.75rem"><label class="field"><span>Fecha</span><input type="date" id="h-date" class="input" value="'+todayKey()+'" /></label><label class="field"><span>Próxima vez</span><input type="date" id="h-next" class="input" /></label></div>'
