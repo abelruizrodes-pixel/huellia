@@ -1,0 +1,25 @@
+{
+  "background_color": "#faf5ec",
+  "description": "La app del dije de tu mascota: perfil del QR, paseos, salud, comidas, vitalidad y álbum.",
+  "display": "standalone",
+  "icons": [
+    {
+      "purpose": "any",
+      "sizes": "192x192",
+      "src": "icon-192.png",
+      "type": "image/png"
+    },
+    {
+      "purpose": "any",
+      "sizes": "512x512",
+      "src": "icon-512.png",
+      "type": "image/png"
+    }
+  ],
+  "lang": "es",
+  "name": "HUELLIA",
+  "scope": "../",
+  "short_name": "HUELLIA",
+  "start_url": "../index.html",
+  "theme_color": "#2c231a"
+}
