@@ -123,9 +123,14 @@ details.legal p,details.legal li{font-size:.88rem;line-height:1.6;color:var(--di
 details.legal h4{font-family:var(--font-display);font-size:.98rem;font-weight:700;margin:.85rem 0 .2rem;color:var(--text)}
 details.legal ul{margin:.3rem 0 .3rem 1.15rem;padding:0}
 details.legal li{margin-bottom:.25rem}
+.lang-bar{position:sticky;top:0;z-index:30;display:flex;justify-content:flex-end;max-width:42rem;margin:0 auto;padding:.6rem 1rem 0}
+.lang-switch{display:inline-flex;gap:.25rem;background:var(--surface);border:2px solid var(--border);border-radius:999px;padding:.25rem;box-shadow:0 2px 10px rgba(122,92,56,.12)}
+.lang-switch button{border:0;background:transparent;color:var(--dim);font-family:var(--font-body);font-weight:900;font-size:.8rem;border-radius:999px;padding:.35rem .7rem;cursor:pointer;min-height:2rem}
+.lang-switch button.on{background:var(--accent);color:var(--accent-ink)}
 </style>
 </head>
 <body>
+<div class="lang-bar"><div class="lang-switch" role="group" aria-label="Idioma / Language / Langue"><button type="button" data-lang="es" class="on">ES</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="fr">FR</button></div></div>
 <main id="appMain">
 
   <!-- BIENVENIDA / CREAR PERFIL -->
@@ -493,10 +498,10 @@ function safeImgUrl(u){
 }
 
 /* ---------- Utilidades ---------- */
-function fmtKm(m){ if(m<1000) return Math.round(m)+" m"; return (m/1000).toFixed(2).replace(".",",")+" km"; }
+function fmtKm(m){ if(m<1000) return Math.round(m)+" m"; return (m/1000).toFixed(2).replace(".", (window.__HLANG==="en"?".":","))+" km"; }
 function fmtDur(sec){ var h=Math.floor(sec/3600), m=Math.floor((sec%3600)/60), s=sec%60; if(h>0) return h+" h "+String(m).padStart(2,"0")+" min"; if(m>0) return m+" min "+String(s).padStart(2,"0")+" s"; return s+" s"; }
-function fmtDT(ms){ return new Date(ms).toLocaleString("es-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}); }
-function fmtDay(dstr){ return new Date(dstr+"T00:00:00").toLocaleDateString("es-ES",{day:"numeric",month:"long",year:"numeric"}); }
+function fmtDT(ms){ return new Date(ms).toLocaleString(window.__HL_LOCALE||"es-ES",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}); }
+function fmtDay(dstr){ return new Date(dstr+"T00:00:00").toLocaleDateString(window.__HL_LOCALE||"es-ES",{day:"numeric",month:"long",year:"numeric"}); }
 function todayKey(){ var d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
 function isToday(ms){ var d=new Date(ms), t=new Date(); return d.getFullYear()===t.getFullYear()&&d.getMonth()===t.getMonth()&&d.getDate()===t.getDate(); }
 function ageText(bd){ if(!bd) return null; var born=new Date(bd+"T00:00:00"), now=new Date(); var y=now.getFullYear()-born.getFullYear(), mo=now.getMonth()-born.getMonth(); if(now.getDate()<born.getDate()) mo-=1; if(mo<0){y-=1;mo+=12;} if(y<=0) return mo<=1?"cachorro":mo+" meses"; return mo>0? y+" años y "+mo+" meses" : y+" años"; }
@@ -713,7 +718,7 @@ function renderPanel(){
     + '<div class="grid3">'
     +   '<button type="button" id="statWalks" class="stat-box" style="background:#faf1e3;color:#38312a;border-color:#eddcc8;cursor:pointer;text-align:left"><span style="color:var(--accent)">'+I.activity+'</span><p class="font-display" style="font-size:1.2rem;font-weight:800;margin-top:.25rem">'+fmtKm(totalM)+'</p><p style="font-size:.75rem;font-weight:800;color:#6f5f4b">'+state.walks.length+' paseos</p></button>'
     +   '<div class="stat-box" style="background:#faf3e0;color:#38312a;border-color:#f0e2c4"><span style="color:#b07e2b">'+I.bowl+'</span><p class="font-display" style="font-size:1.2rem;font-weight:800;margin-top:.25rem">'+feedToday+(p.feedings_per_day?"/"+p.feedings_per_day:"")+'</p><p style="font-size:.75rem;font-weight:800;color:#6f5f4b">comidas hoy</p></div>'
-    +   '<div class="stat-box" style="background:#f1f2e8;color:#38312a;border-color:#dce0ce"><span style="color:var(--teal)">'+I.heart+'</span><p class="font-display" style="font-size:1.2rem;font-weight:800;margin-top:.25rem">'+(avg!=null? avg.toFixed(1).replace(".",",")+"/5" : "—")+'</p><p style="font-size:.75rem;font-weight:800;color:#6f5f4b">energía (7 días)</p></div>'
+    +   '<div class="stat-box" style="background:#f1f2e8;color:#38312a;border-color:#dce0ce"><span style="color:var(--teal)">'+I.heart+'</span><p class="font-display" style="font-size:1.2rem;font-weight:800;margin-top:.25rem">'+(avg!=null? avg.toFixed(1).replace(".", (window.__HLANG==="en"?".":","))+"/5" : "—")+'</p><p style="font-size:.75rem;font-weight:800;color:#6f5f4b">energía (7 días)</p></div>'
     + '</div>'
     + (next? '<button type="button" id="nextHealthBtn" style="text-align:left;width:100%;cursor:pointer" class="card"><p class="font-display" style="font-weight:700">Próxima cita de salud</p><p style="font-size:.9rem;margin-top:.25rem">'+esc(next.title)+' — '+fmtDay(next.next_date)+'</p></button>':"")
     /* Vitalidad */
@@ -1259,7 +1264,7 @@ function wireInstallAndStores(){
   document.getElementById("acceptLegalBtn").addEventListener("click", function(){
     state.legalAcceptedAt = Date.now(); state.legalVersion = "1.0";
     var m = document.getElementById("acceptLegalMsg");
-    m.textContent = "✓ Aceptación registrada en este dispositivo: Política de privacidad y Términos de uso, versión 1.0, el " + new Date(state.legalAcceptedAt).toLocaleString("es-ES") + ".";
+    m.textContent = "✓ Aceptación registrada en este dispositivo: Política de privacidad y Términos de uso, versión 1.0, el " + new Date(state.legalAcceptedAt).toLocaleString(window.__HL_LOCALE||"es-ES") + ".";
     m.classList.remove("hidden");
   });
   /* Descargar una copia de mis datos */
@@ -1355,5 +1360,548 @@ showView();
 initFromLink();
 })();
 </script>
+<script>
+(function(){
+"use strict";
+window.__HLANG="es"; window.__HL_LOCALE="es-ES";
+var EN={
+"Bienvenidos a HUELLIA":"Welcome to HUELLIA",
+"Crea el perfil de tu mascota: quien escanee el QR de su dije verá su ficha y podrá llamarte, y tú llevarás aquí sus paseos, su salud, sus comidas y sus fotos.":"Create your pet's profile: anyone who scans the QR on their tag will see their card and be able to call you, and here you will keep track of their walks, health, meals and photos.",
+"Qué incluye la app":"What the app includes",
+"Perfil público del QR":"Public QR profile",
+"Quien escanee el QR del dije verá el nombre de tu mascota, tu teléfono y tu mensaje por si se pierde, para poder llamarte.":"Anyone who scans the tag's QR will see your pet's name, your phone number and your lost-pet message, so they can call you.",
+"Paseos":"Walks",
+"Registra cada salida con el GPS de tu móvil y suma los kilómetros que tu mascota camina al día.":"Log every outing with your phone's GPS and add up the kilometres your pet walks each day.",
+"Salud":"Health",
+"Sus vacunas, su veterinario, sus alergias y sus próximas citas, todo guardado en su historial.":"Their vaccinations, vet, allergies and upcoming appointments, all kept in their history.",
+"Alimentación y vitalidad":"Food and vitality",
+"Qué come, cuánto y cuándo, y cómo está cada día de energía y de apetito.":"What they eat, how much and when, and how their energy and appetite are each day.",
+"Activación desde tu tarjeta":"Activation from your card",
+"Ya tenemos casi todo de":"We already have almost everything about",
+"tu mascota":"your pet",
+"Del enlace de tu QR ya vienen su nombre, si es perro o gato y la red de su dije (": "From your QR link we already have their name, whether they are a dog or a cat, and their tag's network (",
+"). Como has escaneado la tarjeta con otro móvil distinto al del pedido, la foto que subiste en la landing no viaja en el enlace: añádela aquí, en un solo paso, y su perfil queda completo — es la misma foto que lleva impresa en el dije.":"). Because you scanned the card with a different phone from the one used for the order, the photo you uploaded on the landing page does not travel in the link: add it here, in a single step, and their profile will be complete — it is the same photo printed on the tag.",
+"Vista previa de la foto de tu mascota":"Preview of your pet's photo",
+"Elegir su foto":"Choose their photo",
+"Continuar sin foto por ahora — la pongo después":"Continue without a photo for now — I'll add it later",
+"Así funciona tu dije, de la tienda a la app":"How your tag works, from the shop to the app",
+"No tienes que rellenar todo dos veces. Lo que pones al hacer el pedido es lo que aparece aquí al activar.":"You don't have to fill everything in twice. What you enter when ordering is what appears here when you activate.",
+"Pedido en la landing":"Order on the landing page",
+"Nombre de tu mascota, si es perro o gato, cantidad, red (Find My o Find Hub), su foto y tus datos de envío.":"Your pet's name, whether they are a dog or a cat, quantity, network (Find My or Find Hub), their photo and your delivery details.",
+"Recibes el paquete":"You receive the package",
+"El dije con su foto bajo la resina, el QR grabado detrás y la tarjeta de activación en la caja.":"The tag with their photo under the resin, the QR engraved on the back and the activation card in the box.",
+"Escaneas el QR":"You scan the QR",
+"Apuntas la cámara del móvil al QR de la tarjeta. Ese QR es único de tu dije.":"Point your phone camera at the card's QR. That QR is unique to your tag.",
+"La app se abre lista":"The app opens ready",
+"Con la misma foto que subiste al pedir y con los datos iniciales de tu mascota ya cargados.":"With the same photo you uploaded when ordering and your pet's initial details already loaded.",
+"TARJETA DE ACTIVACIÓN · HUELLIA":"ACTIVATION CARD · HUELLIA",
+"Escanea y tu mascota":"Scan and your pet",
+"ya está dentro":"is already in",
+"Este es el modelo de tarjeta que va en la caja. Su QR abre esta app con tu pedido ya vinculado.":"This is the card model included in the box. Its QR opens this app with your order already linked.",
+"Código de ejemplo: HUE-0001":"Example code: HUE-0001",
+"El QR de la tarjeta abre esta app con el código de tu pedido en el enlace. Como la landing y la app viven en el mismo sitio, la app busca ese código en el pedido que la landing guardó en este navegador al confirmarlo y crea tu perfil con todo — foto incluida — sin que tengas que subir nada otra vez.":"The card's QR opens this app with your order code in the link. Because the landing page and the app live on the same site, the app looks up that code in the order the landing page saved in this browser when you confirmed it, and creates your profile with everything — photo included — without you having to upload anything again.",
+"Activar mi dije":"Activate my tag",
+"Si ya hiciste el pedido en la landing, escribe aquí los mismos datos — o pega el código de tu tarjeta — y la app se crea con ellos. Si vienes del QR, esto ya vendrá relleno.":"If you already ordered on the landing page, enter the same details here — or paste your card code — and the app will be created with them. If you came from the QR, this will already be filled in.",
+"Código de la tarjeta de activación":"Activation card code",
+"Ej. HUE-0001 — está impreso bajo el QR":"E.g. HUE-0001 — printed under the QR",
+"Nombre de tu mascota *":"Your pet's name *",
+"El mismo nombre que pusiste en el pedido":"The same name you used in the order",
+"¿Es perro o gato? *":"Is it a dog or a cat? *",
+"Perro":"Dog","Gato":"Cat",
+"Cantidad de dijes del pedido":"Number of tags in the order",
+"1 dije":"1 tag","2 dijes":"2 tags","3 dijes":"3 tags","4 dijes":"4 tags",
+"Tu nombre":"Your name",
+"Para que te llamen si se pierde":"So they can call you if they get lost",
+"Red del localizador elegida en el pedido *":"Tracker network chosen in the order *",
+"Una sola red por dije, la que elegiste al pedir. Podrás cambiarla después desde Editar perfil si reenlazas el dije.":"One network per tag, the one you chose when ordering. You can change it later from Edit profile if you re-link the tag.",
+"Teléfono de contacto":"Contact phone",
+"+352 … — el que verá quien escanee el dije":"+352 … — the one shown to whoever scans the tag",
+"La foto que subiste en la landing":"The photo you uploaded on the landing page",
+"Esa foto es la que irá impresa bajo la resina del dije y la que se verá aquí en su perfil.":"That photo is the one printed under the resin of the tag and shown here on their profile.",
+"Seleccionar la foto de mi mascota":"Select my pet's photo",
+"Datos de envío del pedido (solo para tu resumen)":"Order delivery details (for your summary only)",
+"Nombre y apellidos":"Full name","Dirección y número":"Address and number","Ciudad":"City","Código postal":"Postcode",
+"La dirección sirvió para enviarte el paquete. No se muestra en el perfil público del QR.":"The address was used to send you the package. It is not shown on the public QR profile.",
+"Activar y abrir la app con mis datos →":"Activate and open the app with my details →",
+"Al activar, tu perfil se crea ya con esa foto, esa red y ese teléfono, y aceptas la Política de privacidad y los Términos de uso de HUELLIA (versión 1.0), disponibles completos en «Ajustes, privacidad y cuenta». El resto — salud, paseos y comidas — lo completas dentro cuando quieras.":"When you activate, your profile is created with that photo, that network and that phone number, and you accept HUELLIA's Privacy Policy and Terms of Use (version 1.0), available in full under “Settings, privacy and account”. The rest — health, walks and meals — you can complete inside whenever you like.",
+"o crea el perfil a mano, sin pedido":"or create the profile by hand, without an order",
+"Instalar la aplicación":"Install the app",
+"Dentro de la app no hay barra de direcciones: la instalación se hace desde el navegador, antes de abrirla como app.":"Inside the app there is no address bar: installation is done from the browser, before opening it as an app.",
+"Instalar HUELLIA":"Install HUELLIA",
+"¿Dónde está el botón?":"Where is the button?",
+"Privacidad, términos, mis datos y mi cuenta — y publicación en tiendas":"Privacy, terms, my data and my account — and store publishing",
+"En Chrome (ordenador):":"In Chrome (computer):",
+"arriba del todo de la ventana, en la barra donde se ve la dirección de la página, a la derecha aparece «Instalar HUELLIA».":"at the very top of the window, in the bar showing the page address, “Install HUELLIA” appears on the right.",
+"En el móvil Android:":"On Android phones:",
+"menú ⋮ → «Instalar aplicación».":"menu ⋮ → “Install app”.",
+"En iPhone:":"On iPhone:",
+"Compartir → «Añadir a pantalla de inicio».":"Share → “Add to Home Screen”.",
+"Si tenías un acceso viejo que abría la landing, bórralo primero y crea el nuevo desde la dirección que termina en":"If you had an old shortcut that opened the landing page, delete it first and create the new one from the address ending in",
+"Editar perfil":"Edit profile",
+"Volver sin cambiar nada más":"Go back without changing anything else",
+"Privacidad, términos, mis datos y mi cuenta":"Privacy, terms, my data and my account",
+"← Volver":"← Back",
+"Ajustes, privacidad y cuenta":"Settings, privacy and account",
+"Aquí está todo lo que las tiendas piden que viva dentro de la app, ya implementado y funcionando: la política de privacidad completa, los términos de uso con su aceptación, y las herramientas para descargar tus datos, borrarlos o eliminar tu cuenta. Al final verás lo único que queda fuera: los pasos que solo existen en las consolas de Apple y Google al publicar.":"Here is everything the stores require to live inside the app, already implemented and working: the full privacy policy, the terms of use with their acceptance, and the tools to download your data, delete it or delete your account. At the end you will see the only thing left outside: the steps that only exist in the Apple and Google consoles when publishing.",
+"Estado de la app instalable":"Installable app status",
+"Manifiesto web completo:":"Full web manifest:",
+"nombre, nombre corto, descripción en español, icono de 192 y de 512 (también en versión maskable para Android), color de tema, arranque en modo pantalla completa (":"name, short name, description, 192 and 512 icons (also in a maskable version for Android), theme colour, launch in full-screen mode (",
+"standalone":"standalone",
+") y orientación vertical.":") and portrait orientation.",
+"Iconos para iPhone:":"Icons for iPhone:",
+"apple-touch-icon de 180 px, favicon y título de app «HUELLIA» para la pantalla de inicio.":"180 px apple-touch-icon, favicon and “HUELLIA” app title for the home screen.",
+"Arranque correcto en /app/:":"Correct launch at /app/:",
+"la app instalada abre la aplicación, no la landing, y su ámbito (scope) es solo la carpeta de la app.":"the installed app opens the application, not the landing page, and its scope is only the app folder.",
+"Botón de instalación dentro de la bienvenida":"Install button on the welcome screen",
+", con la explicación de dónde está en Chrome, Android e iPhone.":", with an explanation of where it is in Chrome, Android and iPhone.",
+"Activación por enlace:":"Activation by link:",
+"la app responde a enlaces con código de activación (deep link / enlace universal al empaquetar) y crea el perfil desde el pedido guardado.":"the app responds to links with an activation code (deep link / universal link when packaged) and creates the profile from the saved order.",
+"Configuración preparada para el paquete nativo":"Configuration ready for the native package",
+"Nombre:":"Name:","Versión:":"Version:","Identificador iOS (Bundle ID):":"iOS identifier (Bundle ID):","Identificador Android (Application ID):":"Android identifier (Application ID):",
+"Idioma principal:":"Main language:","español":"English","Categoría:":"Category:","Estilo de vida":"Lifestyle",
+"Edad recomendada:":"Recommended age:","4+ / Para todos":"4+ / Everyone","Precio:":"Price:","gratuita":"free",
+"Icono de tienda:":"Store icon:","el mismo icono dorado de la app, exportado a 1024 × 1024 para App Store y 512 × 512 para Play Store.":"the same gold app icon, exported at 1024 × 1024 for the App Store and 512 × 512 for the Play Store.",
+"Empaquetado:":"Packaging:","la app web se envuelve tal cual con Capacitor (iOS/Android) o como TWA en Android; no hay que reescribir ninguna pantalla.":"the web app is wrapped as-is with Capacitor (iOS/Android) or as a TWA on Android; no screen needs to be rewritten.",
+"Lo que pide App Store (Apple)":"What the App Store (Apple) requires",
+"Política de privacidad completa y términos de uso dentro de la app":"Full privacy policy and terms of use inside the app",
+"(abajo), con botón de aceptación que registra la versión aceptada y la fecha. Su URL pública es la de esta misma pantalla, lista para pegar en App Store Connect.":"(below), with an acceptance button that records the accepted version and date. Its public URL is this very screen, ready to paste into App Store Connect.",
+"Motivo de cada permiso, en lenguaje claro":"Reason for each permission, in plain language",
+"(abajo, en Permisos): ubicación solo para medir paseos, fotos solo para la foto de la mascota y el álbum. Textos listos para las claves de uso de iOS.":"(below, under Permissions): location only to measure walks, photos only for the pet's photo and album. Texts ready for the iOS usage keys.",
+"Gestión de datos dentro de la app":"Data management inside the app",
+"(abajo): descargar una copia de tus datos, borrar los datos de actividad conservando el perfil, o eliminar la cuenta entera, cada acción con su confirmación en dos pasos dentro de la propia app.":"(below): download a copy of your data, delete activity data while keeping the profile, or delete the whole account, each action with its two-step confirmation inside the app itself.",
+"Etiquetas de privacidad:":"Privacy labels:",
+"se declaran contacto (teléfono del perfil público, solo si lo rellenas) y ubicación aproximada durante un paseo; nada se usa para rastreo entre apps.":"contact (public profile phone, only if you fill it in) and approximate location during a walk are declared; nothing is used for cross-app tracking.",
+"Eliminación de cuenta (norma 5.1.1(v)):":"Account deletion (rule 5.1.1(v)):",
+"HUELLIA funciona sin registro ni cuenta en un servidor — tu cuenta es el perfil y el dije vinculado en tu dispositivo — y aun así la app incluye «Eliminar mi cuenta» con confirmación, que lo borra todo y desvincula el dije en este dispositivo.":"HUELLIA works without registration or a server account — your account is the profile and the linked tag on your device — and even so the app includes “Delete my account” with confirmation, which erases everything and unlinks the tag on this device.",
+"Lo que pide Google Play":"What Google Play requires",
+"Sección «Seguridad de los datos»":"“Data safety” section",
+"lista para copiar: mismos datos que en las etiquetas de Apple, sin venta de datos y sin compartir con terceros.":"ready to copy: the same data as in Apple's labels, with no data sale and no sharing with third parties.",
+"Declaración de permisos:":"Permission declaration:",
+"ubicación en primer plano solo durante un paseo activo; nunca en segundo plano. Fotos con el selector del sistema, sin acceso amplio a la galería.":"foreground location only during an active walk; never in the background. Photos via the system picker, with no broad gallery access.",
+"Política de privacidad enlazada":"Linked privacy policy",
+"en la ficha de Play Console y dentro de la app, con la ruta de eliminación de datos y de cuenta dentro de la propia app, como pide Play para su URL de borrado.":"in the Play Console listing and inside the app, with the data and account deletion path inside the app itself, as Play requires for its deletion URL.",
+"Icono adaptativo Android":"Android adaptive icon",
+"cubierto por el icono maskable del manifiesto y gráfico de funciones de 1024 × 500 a partir de la foto de bienvenida.":"covered by the manifest's maskable icon and a 1024 × 500 feature graphic based on the welcome photo.",
+"Clasificación de contenido:":"Content rating:",
+"cuestionario respondible como «para todos»; la app no contiene compras, anuncios ni contenido generado por otros usuarios visible públicamente.":"questionnaire answerable as “for everyone”; the app contains no purchases, ads or publicly visible user-generated content.",
+"Permisos y para qué sirve cada uno":"Permissions and what each one is for",
+"Ubicación (solo mientras paseas):":"Location (only while you walk):",
+"«HUELLIA usa tu ubicación mientras registras un paseo para medir la distancia que camina tu mascota.» Si deniegas el permiso, puedes anotar los paseos a mano.":"“HUELLIA uses your location while you record a walk to measure the distance your pet walks.” If you deny the permission, you can log walks by hand.",
+"Cámara y fotos:":"Camera and photos:",
+"«HUELLIA accede a tus fotos solo cuando eliges la foto de tu mascota o añades una a su álbum.» Nada se sube a ningún servidor desde esta app.":"“HUELLIA accesses your photos only when you choose your pet's photo or add one to their album.” Nothing is uploaded to any server from this app.",
+"Sin notificaciones por defecto:":"No notifications by default:",
+"la app no pide notificaciones; si en el futuro se añaden recordatorios de salud, se pedirá el permiso en ese momento y con ese motivo.":"the app does not request notifications; if health reminders are added in the future, the permission will be requested at that time and for that reason.",
+"Tu aceptación":"Your acceptance",
+"La política de privacidad y los términos de uso vigentes son la":"The current privacy policy and terms of use are",
+"versión 1.0, del 3 de diciembre de 2026": "version 1.0, of 3 December 2026",
+", y están completos justo debajo. Al activar un dije o crear un perfil aceptas ambos textos; si quieres dejar constancia expresa en este dispositivo, pulsa el botón.":", and they are in full just below. By activating a tag or creating a profile you accept both texts; if you want to record your express acceptance on this device, tap the button.",
+"Acepto la política de privacidad y los términos de uso":"I accept the privacy policy and the terms of use",
+"Política de privacidad y términos de uso":"Privacy policy and terms of use",
+"Tus datos y tu cuenta":"Your data and your account",
+"Descargar una copia de mis datos.":"Download a copy of my data.",
+"Un archivo JSON con tu perfil, tu código de activación, tus paseos, tu salud, tus comidas, tu vitalidad y tu álbum: tu derecho de acceso y portabilidad, sin escribirnos.":"A JSON file with your profile, your activation code, your walks, health, meals, vitality and album: your right of access and portability, without writing to us.",
+"Descargar una copia de mis datos (JSON)":"Download a copy of my data (JSON)",
+"Borrar mis datos de actividad.":"Delete my activity data.",
+"Elimina paseos, historial de salud, comidas, registros de vitalidad y las fotos del álbum. Tu perfil, la foto de su perfil y tu dije activado se conservan.":"Deletes walks, health history, meals, vitality logs and album photos. Your profile, their profile photo and your activated tag are kept.",
+"Borrar mis datos de actividad":"Delete my activity data",
+"¿Seguro?":"Are you sure?",
+"Se borrarán ahora mismo los paseos, la salud, las comidas, la vitalidad y el álbum guardados en este dispositivo. No se pueden recuperar. Tu perfil seguirá existiendo.":"The walks, health, meals, vitality and album saved on this device will be deleted right now. They cannot be recovered. Your profile will still exist.",
+"Sí, borrar mis datos de actividad":"Yes, delete my activity data",
+"Cancelar":"Cancel",
+"Eliminar mi cuenta.":"Delete my account.",
+"HUELLIA no guarda cuentas en un servidor: tu cuenta es tu perfil y tu dije vinculado en este dispositivo. Eliminarla lo borra todo — perfil, foto, paseos, salud, comidas, álbum, tu aceptación legal y el pedido de activación guardado en este navegador — y desvincula el dije aquí. La foto impresa en el dije físico no cambia.":"HUELLIA does not store accounts on a server: your account is your profile and your linked tag on this device. Deleting it erases everything — profile, photo, walks, health, meals, album, your legal acceptance and the activation order saved in this browser — and unlinks the tag here. The photo printed on the physical tag does not change.",
+"Eliminar mi cuenta":"Delete my account",
+"Esto elimina tu cuenta de forma definitiva en este dispositivo.":"This permanently deletes your account on this device.",
+"Se borrarán el perfil, todos los registros y el pedido guardado, y volverás a la pantalla de bienvenida. Si más adelante quieres volver, podrás activar tu dije de nuevo desde su tarjeta.":"The profile, all logs and the saved order will be deleted, and you will return to the welcome screen. If you want to come back later, you can activate your tag again from its card.",
+"Sí, eliminar mi cuenta y todos mis datos":"Yes, delete my account and all my data",
+"Lo que solo existe en las tiendas (para el día de la publicación)":"What only exists in the stores (for publication day)",
+"Esto no se puede implementar dentro de la app: son pasos de las consolas de Apple y Google, y quedan para la fase de publicación.":"This cannot be implemented inside the app: these are steps in the Apple and Google consoles, and they remain for the publication phase.",
+"Cuentas de desarrollador:":"Developer accounts:","el alta y las cuotas del Apple Developer Program y de Google Play Console.":"registration and fees for the Apple Developer Program and Google Play Console.",
+"Firma y subida del paquete:":"Package signing and upload:","certificados y claves de firma, y la subida de la build a App Store Connect y Play Console.":"signing certificates and keys, and uploading the build to App Store Connect and Play Console.",
+"Ficha pública de cada tienda:":"Each store's public listing:","capturas finales, descripción comercial y clasificación por edades que se rellenan en la consola.":"final screenshots, commercial description and age rating filled in on the console.",
+"Cuestionarios de privacidad de cada consola:":"Each console's privacy questionnaires:","las etiquetas de privacidad de Apple y la sección «Seguridad de los datos» de Play, respondidos con los datos ya preparados en esta pantalla.":"Apple's privacy labels and Play's “Data safety” section, answered with the data already prepared on this screen.",
+"Revisión y publicación:":"Review and publication:","el envío a revisión y la aprobación de Apple y de Google.":"submission for review and approval by Apple and Google.",
+"Secciones de la app":"App sections",
+"Su perfil":"Their profile","Panel":"Dashboard","Fotos":"Photos",
+"La estrella":"The star","Nombre *":"Name *","¿Cómo se llama?":"What is their name?","Especie":"Species","Otro":"Other","Raza":"Breed","Cane Corso, mestizo…":"Cane Corso, mixed breed…","Fecha de nacimiento":"Date of birth","Sexo":"Sex","Macho / Hembra":"Male / Female","Peso (kg)":"Weight (kg)","p. ej. 42":"e.g. 42","Cuéntanos algo de él o ella":"Tell us something about them","Es un trasto adorable, le encanta…":"They are an adorable rascal, they love…",
+"Lo que ve quien escanea el QR":"What whoever scans the QR sees","Tu nombre (dueño/a)":"Your name (owner)","+352 …":"+352 …","Mensaje si se pierde":"Message if they get lost","Si me has encontrado, llama a mi familia, por favor. ¡Gracias!":"If you have found me, please call my family. Thank you!",
+"Veterinario / clínica":"Vet / clinic","Teléfono del veterinario":"Vet's phone","Alergias":"Allergies","Pollo, polen… (o «ninguna»)":"Chicken, pollen… (or “none”)","Condiciones o medicación":"Conditions or medication",
+"Su plan de comidas":"Their meal plan","Comida habitual":"Usual food","Pienso de salmón…":"Salmon kibble…","Cantidad por comida":"Amount per meal","300 g":"300 g","Comidas al día":"Meals per day","Notas de alimentación":"Feeding notes","Sin cereales, premio después del paseo…":"Grain-free, treat after the walk…",
+"El localizador del dije":"The tag's tracker","¿Con qué red está enlazado?":"Which network is it linked to?","Aún sin enlazar":"Not linked yet",
+"El dije localiza por Bluetooth a través de una sola red: Apple Find My o Google Find Hub, la que elijas al configurarlo. La ubicación se ve en la app de esa red; esta app enlaza con ella desde «Su perfil».":"The tag locates via Bluetooth through a single network: Apple Find My or Google Find Hub, whichever you choose when setting it up. The location is shown in that network's app; this app links to it from “Their profile”.",
+"Al crear o guardar el perfil aceptas la":"By creating or saving the profile you accept HUELLIA's",
+"Política de privacidad":"Privacy Policy","y los":"and the","Términos de uso":"Terms of Use","de HUELLIA (versión 1.0), que puedes leer completos en «Ajustes, privacidad y cuenta».":"(version 1.0), which you can read in full under “Settings, privacy and account”.",
+"Crear su perfil":"Create their profile","Guardar cambios":"Save changes",
+"Tu mascota necesita un nombre para su perfil.":"Your pet needs a name for their profile.",
+"Mascota":"Pet","Hola, soy yo":"Hi, that's me","¿Me has encontrado?":"Have you found me?","Ojo, alergias:":"Watch out, allergies:","Llamar a":"Call","su familia":"their family","Veterinario:":"Vet:","Añade un teléfono de contacto en «Editar perfil» para que quien lo encuentre pueda llamarte.":"Add a contact phone in “Edit profile” so whoever finds them can call you.","¿Dónde está ahora?":"Where are they now?","Cambiar su foto":"Change their photo","Ponle su foto":"Add their photo","Privacidad y cuenta":"Privacy and account","No se pudo cargar la foto.":"The photo could not be loaded.","Foto de":"Photo of",
+"Su dije está enlazado con":"Their tag is linked to",". Su ubicación se ve en la app Encontrar de Apple.":". Their location is shown in Apple's Find My app.","Abrir Find My":"Open Find My","Ayuda de Apple":"Apple help",". Su ubicación se ve en la app Localizador de Google.":". Their location is shown in Google's Find Hub app.","Abrir Find Hub":"Open Find Hub","Ayuda de Google":"Google help","Todavía no has enlazado el localizador del dije. Cuando lo configures, funcionará con Apple Find My o con Google Find Hub (una sola red, la que elijas) y desde aquí podrás saltar directo a ver dónde está.":"You have not linked the tag's tracker yet. When you set it up, it will work with Apple Find My or Google Find Hub (a single network, whichever you choose) and from here you will be able to jump straight to see where they are.",
+"Así lo ve quien escanea el QR del dije:":"This is how whoever scans the tag's QR sees it:",
+"Dije activado":"Tag activated","Código":"Code","dijes en tu pedido":"tags in your order","La foto y los datos iniciales han llegado de tu pedido de la landing, tal y como los pusiste al pedir.":"The photo and initial details have arrived from your landing page order, exactly as you entered them when ordering.","Los datos iniciales han llegado de tu pedido. Cuando pongas su foto, será la misma que verá quien escanee el dije.":"The initial details have arrived from your order. When you add their photo, it will be the same one shown to whoever scans the tag.",
+"paseos":"walks","comidas hoy":"meals today","energía (7 días)":"energy (7 days)","Próxima cita de salud":"Next health appointment","¿Cómo está hoy?":"How are they today?","Energía":"Energy","Apetito":"Appetite","Ánimo":"Mood","Juguetón, mimoso…":"Playful, cuddly…","Peso hoy (kg)":"Weight today (kg)","Opcional":"Optional","Nota":"Note","Durmió genial, estrenó parque…":"Slept great, tried a new park…","Registrar cómo está":"Log how they are","Borrar registro":"Delete log","Hora de comer":"Meal time","Su plan:":"Their plan:","veces al día":"times a day","Registrar la comida de ahora":"Log the current meal","Otra comida":"Another food","Premio, lata…":"Treat, tin…","Cantidad":"Amount","100 g":"100 g","Registrar esta comida":"Log this meal","Escribe qué ha comido o la cantidad.":"Write what they ate or the amount.","Borrar comida":"Delete meal","Sus últimas poses":"Their latest poses","Ver álbum":"View album",
+"Paseo en marcha, a disfrutar":"Walk in progress, enjoy","El GPS de tu móvil va midiendo el recorrido. El dije no mide distancias: él solo ayuda a encontrar a":"Your phone's GPS is measuring the route. The tag does not measure distances: it only helps find","si se pierde.":"if they get lost.","Terminar paseo":"Finish walk","Pulsa el botón, sal a la calle y la app medirá el recorrido y la distancia con el GPS de tu móvil.":"Tap the button, head outside and the app will measure the route and distance with your phone's GPS.","Empezar el paseo":"Start the walk","distancia total":"total distance","tiempo de paseo":"walking time","¿Paseo sin GPS? Añádelo a mano":"Walk without GPS? Add it by hand","Día":"Day","Distancia (km)":"Distance (km)","Minutos":"Minutes","Por el río, con su amigo Toby…":"Along the river, with their friend Toby…","Guardar paseo":"Save walk","Historial de aventuras":"Adventure history","Medido con GPS":"Measured with GPS","Añadido a mano":"Added by hand","Borrar paseo":"Delete walk","Escribe la distancia del paseo en km para poder guardarlo.":"Enter the walk distance in km to save it.","Escribe cuántos minutos duró el paseo.":"Enter how many minutes the walk lasted.","Este dispositivo no tiene GPS disponible. Puedes añadir el paseo a mano aquí abajo.":"This device has no GPS available. You can add the walk by hand below.","No hemos podido usar tu ubicación. Revisa los permisos de ubicación y vuelve a intentarlo, o añade el paseo a mano.":"We could not use your location. Check the location permissions and try again, or add the walk by hand.",
+"Su equipo médico":"Their medical team","Aún no has puesto su veterinario. Está en «Editar perfil», en Su perfil.":"You have not added their vet yet. It is in “Edit profile”, under Their profile.","Peso de referencia:":"Reference weight:","Anotar algo de salud":"Log a health event","¿Qué pasó? *":"What happened? *","Vacuna de la rabia, revisión…":"Rabies vaccination, check-up…","Fecha":"Date","Próxima vez":"Next time","Todo bien, un poco de sueño después…":"All good, a bit sleepy afterwards…","Guardar en su historial":"Save to their history","Su historial":"Their history","Próxima:":"Next:","Escribe qué pasó: «Vacuna de la rabia», «Revisión anual»…":"Write what happened: “Rabies vaccination”, “Annual check-up”…","Borrar evento":"Delete event","Vacuna":"Vaccine","Visita":"Visit","Peso":"Weight","Desparasitación":"Deworming",
+"Pie de foto (opcional)":"Caption (optional)","Su primer baño, menuda cara…":"Their first bath, what a face…","Subir una foto":"Upload a photo","No se pudo subir la foto.":"The photo could not be uploaded.","Aún no hay fotos por aquí":"No photos here yet","Sube la primera y empieza el álbum de sus mejores momentos.":"Upload the first one and start the album of their best moments.","Borrar foto":"Delete photo","El álbum de":"The album of","Los paseos de":"The walks of",
+"La foto de su pedido":"The photo from their order",
+"Tarjeta escaneada: hemos traído el nombre, la especie y la red de":"Card scanned: we have brought the name, species and network of","desde el enlace. Solo falta su foto.":"from the link. Only their photo is missing.","Pedido":"Order","encontrado en este navegador: hemos cargado los datos y la foto que subiste en la landing. Revisa y pulsa Activar.":"found in this browser: we have loaded the details and photo you uploaded on the landing page. Check them and tap Activate.","Escribe el nombre de tu mascota, el mismo que pusiste en el pedido.":"Enter your pet's name, the same one you used in the order.","No se pudo cargar la foto. Inténtalo otra vez.":"The photo could not be loaded. Please try again.","Tarjeta escaneada (código":"Card scanned (code","). No hemos encontrado el pedido en este móvil: completa los datos de tu pedido aquí abajo y la app se crea al momento.":"). We could not find the order on this phone: complete your order details below and the app will be created right away.","Tu cuenta y tus datos se han eliminado de este dispositivo. Cuando quieras volver, activa tu dije de nuevo desde su tarjeta.":"Your account and data have been deleted from this device. When you want to come back, activate your tag again from its card.","Tu copia se está descargando como «huellia-mis-datos.json».":"Your copy is downloading as “huellia-mis-datos.json”.","Datos de actividad borrados de este dispositivo. Tu perfil y tu dije siguen activos.":"Activity data deleted from this device. Your profile and tag remain active.","Aceptación registrada en este dispositivo: Política de privacidad y Términos de uso, versión 1.0, el":"Acceptance recorded on this device: Privacy Policy and Terms of Use, version 1.0, on",
+"Política de privacidad (versión 1.0 · 3 de diciembre de 2026)":"Privacy Policy (version 1.0 · 3 December 2026)","Términos de uso (versión 1.0 · 3 de diciembre de 2026)":"Terms of Use (version 1.0 · 3 December 2026)",
+"1. Responsable":"1. Controller","2. Qué datos tratamos":"2. What data we process","3. Dónde se guardan":"3. Where it is stored","4. La localización del dije":"4. Tag location","5. Para qué usamos los datos y con qué base":"5. Why we use the data and on what basis","6. Cuánto tiempo se conservan":"6. How long it is kept","7. Tus derechos":"7. Your rights","8. Menores":"8. Minors","9. Cambios en esta política":"9. Changes to this policy",
+"1. Qué es HUELLIA y aceptación":"1. What HUELLIA is and acceptance","2. El dije y su localización: qué es y qué no es":"2. The tag and its location: what it is and what it is not","3. Tu perfil público":"3. Your public profile","4. Uso aceptable":"4. Acceptable use","5. Los registros de salud no son consejo veterinario":"5. Health logs are not veterinary advice","6. Propiedad intelectual":"6. Intellectual property","7. Disponibilidad y cambios del servicio":"7. Service availability and changes","8. Responsabilidad":"8. Liability","9. Baja del servicio":"9. Leaving the service","10. Ley aplicable":"10. Applicable law",
+"HUELLIA es una marca de WeLux Digital Services S.à r.l-S, con domicilio en Luxemburgo (Unión Europea). Para cualquier cuestión de privacidad puedes escribirnos a través de los canales de contacto indicados en la confirmación de tu pedido o en la tienda donde adquiriste el dije, indicando tu código de activación.":"HUELLIA is a brand of WeLux Digital Services S.à r.l-S, based in Luxembourg (European Union). For any privacy question you can write to us through the contact channels indicated in your order confirmation or in the shop where you bought the tag, stating your activation code.",
+"Perfil de tu mascota:":"Your pet's profile:","nombre, especie, raza, fecha de nacimiento, sexo, peso, descripción y su foto.":"name, species, breed, date of birth, sex, weight, description and photo.",
+"Datos que tú decides publicar en el QR:":"Data you choose to publish on the QR:","tu nombre, tu teléfono de contacto y tu mensaje por si se pierde. Son los únicos datos visibles para quien escanee el dije.":"your name, your contact phone and your lost-pet message. These are the only data visible to whoever scans the tag.",
+"Datos de uso que registras tú:":"Usage data you record:","paseos (distancia, duración y, solo si activas el GPS, el recorrido medido por tu móvil), historial de salud, comidas, registros de vitalidad y las fotos de su álbum.":"walks (distance, duration and, only if you enable GPS, the route measured by your phone), health history, meals, vitality logs and album photos.",
+"Datos del pedido:":"Order data:","el código de activación y los datos que la tienda guardó en este navegador al confirmar tu compra (incluida la dirección de envío), usados únicamente para activar la app desde tu tarjeta. La dirección de envío nunca se muestra en el perfil público.":"the activation code and the data the shop saved in this browser when you confirmed your purchase (including the delivery address), used only to activate the app from your card. The delivery address is never shown on the public profile.",
+"Datos de salud de la mascota:":"Pet health data:","veterinario, teléfono de la clínica, alergias, condiciones y medicación, solo si los rellenas.":"vet, clinic phone, allergies, conditions and medication, only if you fill them in.",
+"En esta versión de la app, tu perfil y tus registros viven en tu propio dispositivo (en la memoria de la app durante su uso y, en el caso del pedido, en el almacenamiento local de tu navegador). HUELLIA no recibe ni almacena en servidores propios el contenido de tu perfil, tus paseos, tu historial de salud ni tus fotos. Si desinstalas la app o borras los datos del navegador, esa información desaparece de este dispositivo.":"In this version of the app, your profile and logs live on your own device (in the app's memory during use and, for the order, in your browser's local storage). HUELLIA does not receive or store on its own servers the content of your profile, your walks, your health history or your photos. If you uninstall the app or delete the browser data, that information disappears from this device.",
+"El dije se localiza por Bluetooth a través de la red que elegiste al configurarlo: Apple Find My o Google Find Hub (una sola red por dije). Esa localización la prestan Apple o Google con sus propias cuentas y bajo sus propias políticas de privacidad; HUELLIA no accede a la posición de tu dije. La ubicación de los paseos, en cambio, la mide el GPS de tu móvil solo mientras un paseo está en marcha, y nunca en segundo plano.":"The tag is located via Bluetooth through the network you chose when setting it up: Apple Find My or Google Find Hub (one network per tag). That location is provided by Apple or Google with their own accounts and under their own privacy policies; HUELLIA does not access your tag's position. Walk location, by contrast, is measured by your phone's GPS only while a walk is in progress, and never in the background.",
+"Usamos los datos únicamente para que la app funcione: mostrar el perfil público del QR, activar tu dije, y guardar tus paseos, salud, comidas y fotos. La base es la ejecución del servicio que nos pides y, para la ubicación durante un paseo y para las fotos que eliges, tu consentimiento, que puedes retirar denegando el permiso en tu dispositivo o borrando los datos. No vendemos datos, no los cedemos a terceros con fines comerciales, no mostramos publicidad y no usamos tus datos para rastrearte entre apps o sitios de terceros.":"We use the data only so the app works: showing the public QR profile, activating your tag, and saving your walks, health, meals and photos. The basis is the performance of the service you ask us for and, for location during a walk and for the photos you choose, your consent, which you can withdraw by denying the permission on your device or deleting the data. We do not sell data, we do not share it with third parties for commercial purposes, we show no advertising and we do not use your data to track you across third-party apps or sites.",
+"Los datos se conservan en tu dispositivo mientras no los borres. Tú decides cuándo: en «Tus datos y tu cuenta», justo debajo, puedes borrar los datos de actividad conservando el perfil, o eliminar la cuenta entera.":"Data is kept on your device until you delete it. You decide when: under “Your data and your account”, just below, you can delete activity data while keeping the profile, or delete the whole account.",
+"Acceso y portabilidad:":"Access and portability:","descarga una copia de todo lo que la app guarda de ti en formato JSON, desde «Tus datos y tu cuenta».":"download a copy of everything the app stores about you in JSON format, from “Your data and your account”.",
+"Rectificación:":"Rectification:","corrige cualquier dato en «Editar perfil».":"correct any data in “Edit profile”.",
+"Supresión:":"Erasure:","borra tus datos de actividad o elimina tu cuenta desde esta misma pantalla, sin escribirnos.":"delete your activity data or delete your account from this very screen, without writing to us.",
+"Oposición y limitación:":"Objection and restriction:","para cualquier otro ejercicio de derechos, o si crees que un dato del perfil público debe retirarse, contacta con nosotros indicando tu código de activación. También puedes reclamar ante la autoridad de protección de datos de tu país (en Luxemburgo, la CNPD).":"for any other exercise of rights, or if you believe data on the public profile should be removed, contact us stating your activation code. You can also complain to your country's data protection authority (in Luxembourg, the CNPD).",
+"La app está dirigida a personas adultas que cuidan de una mascota. Si un menor usa la app, lo hace bajo la responsabilidad de sus progenitores o tutores, que son quienes deben rellenar los datos de contacto del perfil público.":"The app is aimed at adults who care for a pet. If a minor uses the app, they do so under the responsibility of their parents or guardians, who must fill in the contact details of the public profile.",
+"Si esta política cambia, publicaremos la nueva versión en esta misma pantalla con su número de versión y su fecha, y los cambios importantes se anunciarán dentro de la app antes de aplicarse.":"If this policy changes, we will publish the new version on this very screen with its version number and date, and important changes will be announced inside the app before they apply.",
+"HUELLIA es un dije identificativo con código QR y localizador Bluetooth para mascotas, acompañado de esta aplicación. Al activar un dije, crear un perfil o usar la app, aceptas esta política de privacidad y estos términos. Si no estás de acuerdo, no uses la app y puedes eliminar tu cuenta desde esta pantalla en cualquier momento.":"HUELLIA is an identification tag with a QR code and Bluetooth tracker for pets, accompanied by this application. By activating a tag, creating a profile or using the app, you accept this privacy policy and these terms. If you do not agree, do not use the app and you can delete your account from this screen at any time.",
+"El dije no es un GPS en tiempo real. Su posición se estima por Bluetooth cuando un dispositivo de la red elegida (Apple Find My o Google Find Hub) pasa cerca, por lo que puede haber retrasos, zonas sin cobertura y márgenes de error. HUELLIA no garantiza la localización de una mascota perdida ni sustituye las medidas razonables de cuidado y vigilancia de tu animal.":"The tag is not a real-time GPS. Its position is estimated via Bluetooth when a device on the chosen network (Apple Find My or Google Find Hub) passes nearby, so there may be delays, areas without coverage and margins of error. HUELLIA does not guarantee the location of a lost pet nor does it replace reasonable care and supervision of your animal.",
+"Quien escanee el QR del dije verá el nombre y la foto de tu mascota, tu teléfono de contacto y tu mensaje. Eres responsable de que esos datos sean veraces y estén actualizados: de ellos depende que quien encuentre a tu mascota pueda localizarte. No publiques datos de contacto de terceras personas sin su permiso.":"Whoever scans the tag's QR will see your pet's name and photo, your contact phone and your message. You are responsible for those data being truthful and up to date: whether whoever finds your pet can reach you depends on them. Do not publish third parties' contact details without their permission.",
+"La app es para el cuidado de tus propias mascotas. No está permitido usarla para fines ilícitos, para suplantar a otra persona, ni intentar acceder a perfiles o dijes ajenos. Podemos desactivar un código de activación si se usa de forma fraudulenta.":"The app is for the care of your own pets. It may not be used for unlawful purposes, to impersonate another person, or to attempt to access other people's profiles or tags. We may deactivate an activation code if it is used fraudulently.",
+"El historial de salud, la alimentación y la vitalidad son tus notas personales de seguimiento. No constituyen diagnóstico ni consejo veterinario y no sustituyen la atención de un profesional.":"The health history, feeding and vitality logs are your personal tracking notes. They do not constitute a diagnosis or veterinary advice and do not replace professional care.",
+"La marca HUELLIA, el diseño del dije y de la app y sus contenidos pertenecen a WeLux Digital Services S.à r.l-S. Las fotos que subes siguen siendo tuyas; al ponerlas en el perfil nos autorizas solo a mostrarlas en el dije y en la app para prestarte el servicio.":"The HUELLIA brand, the design of the tag and the app and their contents belong to WeLux Digital Services S.à r.l-S. The photos you upload remain yours; by putting them on the profile you authorise us only to show them on the tag and in the app to provide you with the service.",
+"Podemos mejorar o modificar la app y estos términos; los cambios de los términos se publicarán en esta pantalla con nueva versión y fecha. Si un cambio es importante, se anunciará dentro de la app.":"We may improve or modify the app and these terms; changes to the terms will be published on this screen with a new version and date. If a change is important, it will be announced inside the app.",
+"Nada en estos términos limita los derechos que la normativa de consumo de la Unión Europea te reconoce. Dentro de lo que la ley permite, HUELLIA responde de los daños causados por un defecto del dije o de la app, pero no de la pérdida de una mascota ni de la exactitud de la posición mostrada por las redes de Apple o de Google, que prestan terceros.":"Nothing in these terms limits the rights that European Union consumer law grants you. To the extent permitted by law, HUELLIA is liable for damage caused by a defect in the tag or the app, but not for the loss of a pet nor for the accuracy of the position shown by the Apple or Google networks, which are provided by third parties.",
+"Puedes dejar de usar la app cuando quieras y eliminar tu cuenta y tus datos desde «Tus datos y tu cuenta», sin coste y sin permanencia. La foto impresa bajo la resina de tu dije no cambia con la baja; si quieres que el QR de tu dije deje de mostrar tu perfil, contacta con nosotros con tu código de activación.":"You can stop using the app whenever you want and delete your account and data from “Your data and your account”, free of charge and with no commitment. The photo printed under your tag's resin does not change when you leave; if you want your tag's QR to stop showing your profile, contact us with your activation code.",
+"Estos términos se rigen por la ley de Luxemburgo, sin perjuicio de las normas imperativas de protección al consumidor del país de la Unión Europea donde residas.":"These terms are governed by the law of Luxembourg, without prejudice to the mandatory consumer protection rules of the European Union country where you live."
+};
+
+var FR={
+"Bienvenidos a HUELLIA":"Bienvenue chez HUELLIA",
+"Crea el perfil de tu mascota: quien escanee el QR de su dije verá su ficha y podrá llamarte, y tú llevarás aquí sus paseos, su salud, sus comidas y sus fotos.":"Créez le profil de votre animal : toute personne qui scanne le QR de sa médaille verra sa fiche et pourra vous appeler, et vous suivrez ici ses promenades, sa santé, ses repas et ses photos.",
+"Qué incluye la app":"Ce que comprend l'application",
+"Perfil público del QR":"Profil public du QR",
+"Quien escanee el QR del dije verá el nombre de tu mascota, tu teléfono y tu mensaje por si se pierde, para poder llamarte.":"Toute personne qui scanne le QR de la médaille verra le nom de votre animal, votre téléphone et votre message en cas de perte, pour pouvoir vous appeler.",
+"Paseos":"Promenades",
+"Registra cada salida con el GPS de tu móvil y suma los kilómetros que tu mascota camina al día.":"Enregistrez chaque sortie avec le GPS de votre téléphone et additionnez les kilomètres parcourus chaque jour par votre animal.",
+"Salud":"Santé",
+"Sus vacunas, su veterinario, sus alergias y sus próximas citas, todo guardado en su historial.":"Ses vaccins, son vétérinaire, ses allergies et ses prochains rendez-vous, tout est conservé dans son historique.",
+"Alimentación y vitalidad":"Alimentation et vitalité",
+"Qué come, cuánto y cuándo, y cómo está cada día de energía y de apetito.":"Ce qu'il mange, en quelle quantité et à quel moment, et son niveau d'énergie et d'appétit chaque jour.",
+"Activación desde tu tarjeta":"Activation depuis votre carte",
+"Ya tenemos casi todo de":"Nous avons déjà presque tout sur",
+"tu mascota":"votre animal",
+"Del enlace de tu QR ya vienen su nombre, si es perro o gato y la red de su dije (":"Depuis votre lien QR, nous avons déjà son nom, s'il s'agit d'un chien ou d'un chat, et le réseau de sa médaille (",
+"). Como has escaneado la tarjeta con otro móvil distinto al del pedido, la foto que subiste en la landing no viaja en el enlace: añádela aquí, en un solo paso, y su perfil queda completo — es la misma foto que lleva impresa en el dije.":"). Comme vous avez scanné la carte avec un autre téléphone que celui de la commande, la photo téléversée sur la page de commande ne voyage pas dans le lien : ajoutez-la ici, en une seule étape, et son profil sera complet — c'est la même photo que celle imprimée sur la médaille.",
+"Vista previa de la foto de tu mascota":"Aperçu de la photo de votre animal",
+"Elegir su foto":"Choisir sa photo",
+"Continuar sin foto por ahora — la pongo después":"Continuer sans photo pour le moment — je l'ajouterai plus tard",
+"Así funciona tu dije, de la tienda a la app":"Voici comment fonctionne votre médaille, de la boutique à l'application",
+"No tienes que rellenar todo dos veces. Lo que pones al hacer el pedido es lo que aparece aquí al activar.":"Vous n'avez pas à tout remplir deux fois. Ce que vous saisissez lors de la commande est ce qui apparaît ici lors de l'activation.",
+"Pedido en la landing":"Commande sur la page de commande",
+"Nombre de tu mascota, si es perro o gato, cantidad, red (Find My o Find Hub), su foto y tus datos de envío.":"Le nom de votre animal, chien ou chat, la quantité, le réseau (Find My ou Find Hub), sa photo et vos coordonnées de livraison.",
+"Recibes el paquete":"Vous recevez le colis",
+"El dije con su foto bajo la resina, el QR grabado detrás y la tarjeta de activación en la caja.":"La médaille avec sa photo sous la résine, le QR gravé au dos et la carte d'activation dans la boîte.",
+"Escaneas el QR":"Vous scannez le QR",
+"Apuntas la cámara del móvil al QR de la tarjeta. Ese QR es único de tu dije.":"Pointez l'appareil photo du téléphone vers le QR de la carte. Ce QR est unique à votre médaille.",
+"La app se abre lista":"L'application s'ouvre prête",
+"Con la misma foto que subiste al pedir y con los datos iniciales de tu mascota ya cargados.":"Avec la même photo que celle téléversée lors de la commande et les données initiales de votre animal déjà chargées.",
+"TARJETA DE ACTIVACIÓN · HUELLIA":"CARTE D'ACTIVATION · HUELLIA",
+"Escanea y tu mascota":"Scannez et votre animal",
+"ya está dentro":"est déjà dedans",
+"Este es el modelo de tarjeta que va en la caja. Su QR abre esta app con tu pedido ya vinculado.":"Voici le modèle de carte inclus dans la boîte. Son QR ouvre cette application avec votre commande déjà liée.",
+"Código de ejemplo: HUE-0001":"Code d'exemple : HUE-0001",
+"El QR de la tarjeta abre esta app con el código de tu pedido en el enlace. Como la landing y la app viven en el mismo sitio, la app busca ese código en el pedido que la landing guardó en este navegador al confirmarlo y crea tu perfil con todo — foto incluida — sin que tengas que subir nada otra vez.":"Le QR de la carte ouvre cette application avec le code de votre commande dans le lien. Comme la page de commande et l'application vivent sur le même site, l'application recherche ce code dans la commande que la page a enregistrée dans ce navigateur lors de la confirmation et crée votre profil avec tout — photo comprise — sans que vous ayez à téléverser quoi que ce soit à nouveau.",
+"Activar mi dije":"Activer ma médaille",
+"Si ya hiciste el pedido en la landing, escribe aquí los mismos datos — o pega el código de tu tarjeta — y la app se crea con ellos. Si vienes del QR, esto ya vendrá relleno.":"Si vous avez déjà commandé sur la page de commande, saisissez ici les mêmes données — ou collez le code de votre carte — et l'application sera créée avec. Si vous venez du QR, ce sera déjà rempli.",
+"Código de la tarjeta de activación":"Code de la carte d'activation",
+"Ej. HUE-0001 — está impreso bajo el QR":"Ex. HUE-0001 — imprimé sous le QR",
+"Nombre de tu mascota *":"Nom de votre animal *",
+"El mismo nombre que pusiste en el pedido":"Le même nom que celui de la commande",
+"¿Es perro o gato? *":"C'est un chien ou un chat ? *",
+"Perro":"Chien","Gato":"Chat",
+"Cantidad de dijes del pedido":"Nombre de médailles de la commande",
+"1 dije":"1 médaille","2 dijes":"2 médailles","3 dijes":"3 médailles","4 dijes":"4 médailles",
+"Tu nombre":"Votre nom",
+"Para que te llamen si se pierde":"Pour qu'on puisse vous appeler s'il se perd",
+"Red del localizador elegida en el pedido *":"Réseau du traceur choisi dans la commande *",
+"Una sola red por dije, la que elegiste al pedir. Podrás cambiarla después desde Editar perfil si reenlazas el dije.":"Un seul réseau par médaille, celui choisi lors de la commande. Vous pourrez le changer plus tard depuis Modifier le profil si vous reliez à nouveau la médaille.",
+"Teléfono de contacto":"Téléphone de contact",
+"+352 … — el que verá quien escanee el dije":"+352 … — celui que verra la personne qui scanne la médaille",
+"La foto que subiste en la landing":"La photo téléversée sur la page de commande",
+"Esa foto es la que irá impresa bajo la resina del dije y la que se verá aquí en su perfil.":"Cette photo est celle qui sera imprimée sous la résine de la médaille et qui apparaîtra ici sur son profil.",
+"Seleccionar la foto de mi mascota":"Sélectionner la photo de mon animal",
+"Datos de envío del pedido (solo para tu resumen)":"Coordonnées de livraison de la commande (pour votre récapitulatif uniquement)",
+"Nombre y apellidos":"Nom et prénom","Dirección y número":"Adresse et numéro","Ciudad":"Ville","Código postal":"Code postal",
+"La dirección sirvió para enviarte el paquete. No se muestra en el perfil público del QR.":"L'adresse a servi à vous envoyer le colis. Elle n'apparaît pas sur le profil public du QR.",
+"Activar y abrir la app con mis datos →":"Activer et ouvrir l'application avec mes données →",
+"Al activar, tu perfil se crea ya con esa foto, esa red y ese teléfono, y aceptas la Política de privacidad y los Términos de uso de HUELLIA (versión 1.0), disponibles completos en «Ajustes, privacidad y cuenta». El resto — salud, paseos y comidas — lo completas dentro cuando quieras.":"Lors de l'activation, votre profil est créé avec cette photo, ce réseau et ce téléphone, et vous acceptez la Politique de confidentialité et les Conditions d'utilisation de HUELLIA (version 1.0), disponibles en intégralité dans « Réglages, confidentialité et compte ». Le reste — santé, promenades et repas — vous le complétez à l'intérieur quand vous le souhaitez.",
+"o crea el perfil a mano, sin pedido":"ou créez le profil à la main, sans commande",
+"Instalar la aplicación":"Installer l'application",
+"Dentro de la app no hay barra de direcciones: la instalación se hace desde el navegador, antes de abrirla como app.":"Dans l'application, il n'y a pas de barre d'adresse : l'installation se fait depuis le navigateur, avant de l'ouvrir comme application.",
+"Instalar HUELLIA":"Installer HUELLIA",
+"¿Dónde está el botón?":"Où est le bouton ?",
+"Privacidad, términos, mis datos y mi cuenta — y publicación en tiendas":"Confidentialité, conditions, mes données et mon compte — et publication sur les stores",
+"En Chrome (ordenador):":"Dans Chrome (ordinateur) :",
+"arriba del todo de la ventana, en la barra donde se ve la dirección de la página, a la derecha aparece «Instalar HUELLIA».":"tout en haut de la fenêtre, dans la barre où s'affiche l'adresse de la page, « Installer HUELLIA » apparaît à droite.",
+"En el móvil Android:":"Sur le téléphone Android :",
+"menú ⋮ → «Instalar aplicación».":"menu ⋮ → « Installer l'application ».",
+"En iPhone:":"Sur iPhone :",
+"Compartir → «Añadir a pantalla de inicio».":"Partager → « Sur l'écran d'accueil ».",
+"Si tenías un acceso viejo que abría la landing, bórralo primero y crea el nuevo desde la dirección que termina en":"Si vous aviez un ancien raccourci qui ouvrait la page de commande, supprimez-le d'abord et créez le nouveau depuis l'adresse se terminant par",
+"Editar perfil":"Modifier le profil",
+"Volver sin cambiar nada más":"Retour sans rien changer d'autre",
+"Privacidad, términos, mis datos y mi cuenta":"Confidentialité, conditions, mes données et mon compte",
+"← Volver":"← Retour",
+"Ajustes, privacidad y cuenta":"Réglages, confidentialité et compte",
+"Aquí está todo lo que las tiendas piden que viva dentro de la app, ya implementado y funcionando: la política de privacidad completa, los términos de uso con su aceptación, y las herramientas para descargar tus datos, borrarlos o eliminar tu cuenta. Al final verás lo único que queda fuera: los pasos que solo existen en las consolas de Apple y Google al publicar.":"Voici tout ce que les stores exigent de faire vivre dans l'application, déjà mis en œuvre et fonctionnel : la politique de confidentialité complète, les conditions d'utilisation avec leur acceptation, et les outils pour télécharger vos données, les effacer ou supprimer votre compte. À la fin, vous verrez la seule chose qui reste à l'extérieur : les étapes qui n'existent que dans les consoles d'Apple et de Google lors de la publication.",
+"Estado de la app instalable":"État de l'application installable",
+"Manifiesto web completo:":"Manifeste web complet :",
+"nombre, nombre corto, descripción en español, icono de 192 y de 512 (también en versión maskable para Android), color de tema, arranque en modo pantalla completa (":"nom, nom court, description, icônes de 192 et 512 (aussi en version maskable pour Android), couleur de thème, démarrage en mode plein écran (",
+"standalone":"standalone",
+") y orientación vertical.":") et orientation verticale.",
+"Iconos para iPhone:":"Icônes pour iPhone :",
+"apple-touch-icon de 180 px, favicon y título de app «HUELLIA» para la pantalla de inicio.":"apple-touch-icon de 180 px, favicon et titre d'application « HUELLIA » pour l'écran d'accueil.",
+"Arranque correcto en /app/:":"Démarrage correct sur /app/ :",
+"la app instalada abre la aplicación, no la landing, y su ámbito (scope) es solo la carpeta de la app.":"l'application installée ouvre l'application, pas la page de commande, et sa portée (scope) est uniquement le dossier de l'application.",
+"Botón de instalación dentro de la bienvenida":"Bouton d'installation sur l'écran d'accueil",
+", con la explicación de dónde está en Chrome, Android e iPhone.":", avec l'explication de son emplacement dans Chrome, Android et iPhone.",
+"Activación por enlace:":"Activation par lien :",
+"la app responde a enlaces con código de activación (deep link / enlace universal al empaquetar) y crea el perfil desde el pedido guardado.":"l'application répond aux liens avec code d'activation (deep link / lien universel lors de l'empaquetage) et crée le profil à partir de la commande enregistrée.",
+"Configuración preparada para el paquete nativo":"Configuration prête pour le package natif",
+"Nombre:":"Nom :","Versión:":"Version :","Identificador iOS (Bundle ID):":"Identifiant iOS (Bundle ID) :","Identificador Android (Application ID):":"Identifiant Android (Application ID) :",
+"Idioma principal:":"Langue principale :","español":"français","Categoría:":"Catégorie :","Estilo de vida":"Style de vie",
+"Edad recomendada:":"Âge recommandé :","4+ / Para todos":"4+ / Tous publics","Precio:":"Prix :","gratuita":"gratuite",
+"Icono de tienda:":"Icône du store :","el mismo icono dorado de la app, exportado a 1024 × 1024 para App Store y 512 × 512 para Play Store.":"la même icône dorée de l'application, exportée en 1024 × 1024 pour l'App Store et 512 × 512 pour le Play Store.",
+"Empaquetado:":"Empaquetage :","la app web se envuelve tal cual con Capacitor (iOS/Android) o como TWA en Android; no hay que reescribir ninguna pantalla.":"l'application web est emballée telle quelle avec Capacitor (iOS/Android) ou comme TWA sur Android ; aucun écran n'a besoin d'être réécrit.",
+"Lo que pide App Store (Apple)":"Ce qu'exige l'App Store (Apple)",
+"Política de privacidad completa y términos de uso dentro de la app":"Politique de confidentialité complète et conditions d'utilisation dans l'application",
+"(abajo), con botón de aceptación que registra la versión aceptada y la fecha. Su URL pública es la de esta misma pantalla, lista para pegar en App Store Connect.":"(ci-dessous), avec un bouton d'acceptation qui enregistre la version acceptée et la date. Son URL publique est celle de cet écran même, prête à coller dans App Store Connect.",
+"Motivo de cada permiso, en lenguaje claro":"Motif de chaque autorisation, en langage clair",
+"(abajo, en Permisos): ubicación solo para medir paseos, fotos solo para la foto de la mascota y el álbum. Textos listos para las claves de uso de iOS.":"(ci-dessous, dans Autorisations) : localisation uniquement pour mesurer les promenades, photos uniquement pour la photo de l'animal et l'album. Textes prêts pour les clés d'utilisation iOS.",
+"Gestión de datos dentro de la app":"Gestion des données dans l'application",
+"(abajo): descargar una copia de tus datos, borrar los datos de actividad conservando el perfil, o eliminar la cuenta entera, cada acción con su confirmación en dos pasos dentro de la propia app.":"(ci-dessous) : télécharger une copie de vos données, effacer les données d'activité en conservant le profil, ou supprimer le compte entier, chaque action avec sa confirmation en deux étapes dans l'application elle-même.",
+"Etiquetas de privacidad:":"Étiquettes de confidentialité :",
+"se declaran contacto (teléfono del perfil público, solo si lo rellenas) y ubicación aproximada durante un paseo; nada se usa para rastreo entre apps.":"sont déclarés le contact (téléphone du profil public, uniquement si vous le remplissez) et la localisation approximative pendant une promenade ; rien n'est utilisé pour le suivi entre applications.",
+"Eliminación de cuenta (norma 5.1.1(v)):":"Suppression de compte (règle 5.1.1(v)) :",
+"HUELLIA funciona sin registro ni cuenta en un servidor — tu cuenta es el perfil y el dije vinculado en tu dispositivo — y aun así la app incluye «Eliminar mi cuenta» con confirmación, que lo borra todo y desvincula el dije en este dispositivo.":"HUELLIA fonctionne sans inscription ni compte sur un serveur — votre compte est le profil et la médaille liée sur votre appareil — et pourtant l'application comprend « Supprimer mon compte » avec confirmation, qui efface tout et délie la médaille sur cet appareil.",
+"Lo que pide Google Play":"Ce qu'exige Google Play",
+"Sección «Seguridad de los datos»":"Section « Sécurité des données »",
+"lista para copiar: mismos datos que en las etiquetas de Apple, sin venta de datos y sin compartir con terceros.":"prête à copier : les mêmes données que dans les étiquettes d'Apple, sans vente de données et sans partage avec des tiers.",
+"Declaración de permisos:":"Déclaration des autorisations :",
+"ubicación en primer plano solo durante un paseo activo; nunca en segundo plano. Fotos con el selector del sistema, sin acceso amplio a la galería.":"localisation au premier plan uniquement pendant une promenade active ; jamais en arrière-plan. Photos via le sélecteur du système, sans accès large à la galerie.",
+"Política de privacidad enlazada":"Politique de confidentialité liée",
+"en la ficha de Play Console y dentro de la app, con la ruta de eliminación de datos y de cuenta dentro de la propia app, como pide Play para su URL de borrado.":"dans la fiche Play Console et dans l'application, avec le parcours de suppression des données et du compte dans l'application elle-même, comme l'exige Play pour son URL de suppression.",
+"Icono adaptativo Android":"Icône adaptative Android",
+"cubierto por el icono maskable del manifiesto y gráfico de funciones de 1024 × 500 a partir de la foto de bienvenida.":"couverte par l'icône maskable du manifeste et un visuel de fonctionnalité de 1024 × 500 à partir de la photo d'accueil.",
+"Clasificación de contenido:":"Classification du contenu :",
+"cuestionario respondible como «para todos»; la app no contiene compras, anuncios ni contenido generado por otros usuarios visible públicamente.":"questionnaire pouvant être répondu comme « tous publics » ; l'application ne contient ni achats, ni publicités, ni contenu généré par d'autres utilisateurs visible publiquement.",
+"Permisos y para qué sirve cada uno":"Autorisations et à quoi sert chacune",
+"Ubicación (solo mientras paseas):":"Localisation (uniquement pendant la promenade) :",
+"«HUELLIA usa tu ubicación mientras registras un paseo para medir la distancia que camina tu mascota.» Si deniegas el permiso, puedes anotar los paseos a mano.":"« HUELLIA utilise votre localisation pendant que vous enregistrez une promenade pour mesurer la distance parcourue par votre animal. » Si vous refusez l'autorisation, vous pouvez noter les promenades à la main.",
+"Cámara y fotos:":"Appareil photo et photos :",
+"«HUELLIA accede a tus fotos solo cuando eliges la foto de tu mascota o añades una a su álbum.» Nada se sube a ningún servidor desde esta app.":"« HUELLIA accède à vos photos uniquement lorsque vous choisissez la photo de votre animal ou en ajoutez une à son album. » Rien n'est téléversé sur aucun serveur depuis cette application.",
+"Sin notificaciones por defecto:":"Aucune notification par défaut :",
+"la app no pide notificaciones; si en el futuro se añaden recordatorios de salud, se pedirá el permiso en ese momento y con ese motivo.":"l'application ne demande pas de notifications ; si des rappels de santé sont ajoutés à l'avenir, l'autorisation sera demandée à ce moment-là et pour ce motif.",
+"Tu aceptación":"Votre acceptation",
+"La política de privacidad y los términos de uso vigentes son la":"La politique de confidentialité et les conditions d'utilisation en vigueur sont la",
+"versión 1.0, del 3 de diciembre de 2026":"version 1.0, du 3 décembre 2026",
+", y están completos justo debajo. Al activar un dije o crear un perfil aceptas ambos textos; si quieres dejar constancia expresa en este dispositivo, pulsa el botón.":", et ils sont en intégralité juste en dessous. En activant une médaille ou en créant un profil, vous acceptez les deux textes ; si vous souhaitez enregistrer votre acceptation expresse sur cet appareil, touchez le bouton.",
+"Acepto la política de privacidad y los términos de uso":"J'accepte la politique de confidentialité et les conditions d'utilisation",
+"Política de privacidad y términos de uso":"Politique de confidentialité et conditions d'utilisation",
+"Tus datos y tu cuenta":"Vos données et votre compte",
+"Descargar una copia de mis datos.":"Télécharger une copie de mes données.",
+"Un archivo JSON con tu perfil, tu código de activación, tus paseos, tu salud, tus comidas, tu vitalidad y tu álbum: tu derecho de acceso y portabilidad, sin escribirnos.":"Un fichier JSON avec votre profil, votre code d'activation, vos promenades, votre santé, vos repas, votre vitalité et votre album : votre droit d'accès et de portabilité, sans nous écrire.",
+"Descargar una copia de mis datos (JSON)":"Télécharger une copie de mes données (JSON)",
+"Borrar mis datos de actividad.":"Effacer mes données d'activité.",
+"Elimina paseos, historial de salud, comidas, registros de vitalidad y las fotos del álbum. Tu perfil, la foto de su perfil y tu dije activado se conservan.":"Supprime les promenades, l'historique de santé, les repas, les registres de vitalité et les photos de l'album. Votre profil, sa photo de profil et votre médaille activée sont conservés.",
+"Borrar mis datos de actividad":"Effacer mes données d'activité",
+"¿Seguro?":"Vous êtes sûr ?",
+"Se borrarán ahora mismo los paseos, la salud, las comidas, la vitalidad y el álbum guardados en este dispositivo. No se pueden recuperar. Tu perfil seguirá existiendo.":"Les promenades, la santé, les repas, la vitalité et l'album enregistrés sur cet appareil seront effacés dès maintenant. Ils ne pourront pas être récupérés. Votre profil continuera d'exister.",
+"Sí, borrar mis datos de actividad":"Oui, effacer mes données d'activité",
+"Cancelar":"Annuler",
+"Eliminar mi cuenta.":"Supprimer mon compte.",
+"HUELLIA no guarda cuentas en un servidor: tu cuenta es tu perfil y tu dije vinculado en este dispositivo. Eliminarla lo borra todo — perfil, foto, paseos, salud, comidas, álbum, tu aceptación legal y el pedido de activación guardado en este navegador — y desvincula el dije aquí. La foto impresa en el dije físico no cambia.":"HUELLIA ne conserve pas de comptes sur un serveur : votre compte est votre profil et votre médaille liée sur cet appareil. Le supprimer efface tout — profil, photo, promenades, santé, repas, album, votre acceptation légale et la commande d'activation enregistrée dans ce navigateur — et délie la médaille ici. La photo imprimée sur la médaille physique ne change pas.",
+"Eliminar mi cuenta":"Supprimer mon compte",
+"Esto elimina tu cuenta de forma definitiva en este dispositivo.":"Cela supprime définitivement votre compte sur cet appareil.",
+"Se borrarán el perfil, todos los registros y el pedido guardado, y volverás a la pantalla de bienvenida. Si más adelante quieres volver, podrás activar tu dije de nuevo desde su tarjeta.":"Le profil, tous les registres et la commande enregistrée seront effacés, et vous reviendrez à l'écran d'accueil. Si vous souhaitez revenir plus tard, vous pourrez réactiver votre médaille depuis sa carte.",
+"Sí, eliminar mi cuenta y todos mis datos":"Oui, supprimer mon compte et toutes mes données",
+"Lo que solo existe en las tiendas (para el día de la publicación)":"Ce qui n'existe que sur les stores (pour le jour de la publication)",
+"Esto no se puede implementar dentro de la app: son pasos de las consolas de Apple y Google, y quedan para la fase de publicación.":"Cela ne peut pas être mis en œuvre dans l'application : ce sont des étapes des consoles d'Apple et de Google, qui restent pour la phase de publication.",
+"Cuentas de desarrollador:":"Comptes développeur :","el alta y las cuotas del Apple Developer Program y de Google Play Console.":"l'inscription et les frais de l'Apple Developer Program et de Google Play Console.",
+"Firma y subida del paquete:":"Signature et envoi du package :","certificados y claves de firma, y la subida de la build a App Store Connect y Play Console.":"certificats et clés de signature, et l'envoi du build sur App Store Connect et Play Console.",
+"Ficha pública de cada tienda:":"Fiche publique de chaque store :","capturas finales, descripción comercial y clasificación por edades que se rellenan en la consola.":"captures finales, description commerciale et classification par âge à remplir dans la console.",
+"Cuestionarios de privacidad de cada consola:":"Questionnaires de confidentialité de chaque console :","las etiquetas de privacidad de Apple y la sección «Seguridad de los datos» de Play, respondidos con los datos ya preparados en esta pantalla.":"les étiquettes de confidentialité d'Apple et la section « Sécurité des données » de Play, répondus avec les données déjà préparées sur cet écran.",
+"Revisión y publicación:":"Examen et publication :","el envío a revisión y la aprobación de Apple y de Google.":"l'envoi en examen et l'approbation d'Apple et de Google.",
+"Secciones de la app":"Sections de l'application",
+"Su perfil":"Son profil","Panel":"Tableau de bord","Fotos":"Photos",
+"La estrella":"La star","Nombre *":"Nom *","¿Cómo se llama?":"Comment s'appelle-t-il ?","Especie":"Espèce","Otro":"Autre","Raza":"Race","Cane Corso, mestizo…":"Cane Corso, croisé…","Fecha de nacimiento":"Date de naissance","Sexo":"Sexe","Macho / Hembra":"Mâle / Femelle","Peso (kg)":"Poids (kg)","p. ej. 42":"ex. 42","Cuéntanos algo de él o ella":"Parlez-nous de lui ou d'elle","Es un trasto adorable, le encanta…":"C'est un adorable chenapan, il adore…",
+"Lo que ve quien escanea el QR":"Ce que voit la personne qui scanne le QR","Tu nombre (dueño/a)":"Votre nom (propriétaire)","+352 …":"+352 …","Mensaje si se pierde":"Message en cas de perte","Si me has encontrado, llama a mi familia, por favor. ¡Gracias!":"Si vous m'avez trouvé, appelez ma famille, s'il vous plaît. Merci !",
+"Veterinario / clínica":"Vétérinaire / clinique","Teléfono del veterinario":"Téléphone du vétérinaire","Alergias":"Allergies","Pollo, polen… (o «ninguna»)":"Poulet, pollen… (ou « aucune »)","Condiciones o medicación":"Affections ou médication",
+"Su plan de comidas":"Son plan de repas","Comida habitual":"Nourriture habituelle","Pienso de salmón…":"Croquettes au saumon…","Cantidad por comida":"Quantité par repas","300 g":"300 g","Comidas al día":"Repas par jour","Notas de alimentación":"Notes d'alimentation","Sin cereales, premio después del paseo…":"Sans céréales, friandise après la promenade…",
+"El localizador del dije":"Le traceur de la médaille","¿Con qué red está enlazado?":"À quel réseau est-il lié ?","Aún sin enlazar":"Pas encore lié",
+"El dije localiza por Bluetooth a través de una sola red: Apple Find My o Google Find Hub, la que elijas al configurarlo. La ubicación se ve en la app de esa red; esta app enlaza con ella desde «Su perfil».":"La médaille localise par Bluetooth via un seul réseau : Apple Find My ou Google Find Hub, celui que vous choisissez lors de la configuration. La localisation s'affiche dans l'application de ce réseau ; cette application y renvoie depuis « Son profil ».",
+"Al crear o guardar el perfil aceptas la":"En créant ou en enregistrant le profil, vous acceptez la",
+"Política de privacidad":"Politique de confidentialité","y los":"et les","Términos de uso":"Conditions d'utilisation","de HUELLIA (versión 1.0), que puedes leer completos en «Ajustes, privacidad y cuenta».":"de HUELLIA (version 1.0), que vous pouvez lire en intégralité dans « Réglages, confidentialité et compte ».",
+"Crear su perfil":"Créer son profil","Guardar cambios":"Enregistrer les modifications",
+"Tu mascota necesita un nombre para su perfil.":"Votre animal a besoin d'un nom pour son profil.",
+"Mascota":"Animal","Hola, soy yo":"Salut, c'est moi","¿Me has encontrado?":"Vous m'avez trouvé ?","Ojo, alergias:":"Attention, allergies :","Llamar a":"Appeler","su familia":"sa famille","Veterinario:":"Vétérinaire :","Añade un teléfono de contacto en «Editar perfil» para que quien lo encuentre pueda llamarte.":"Ajoutez un téléphone de contact dans « Modifier le profil » pour que la personne qui le trouve puisse vous appeler.","¿Dónde está ahora?":"Où est-il maintenant ?","Cambiar su foto":"Changer sa photo","Ponle su foto":"Ajouter sa photo","Privacidad y cuenta":"Confidentialité et compte","No se pudo cargar la foto.":"La photo n'a pas pu être chargée.","Foto de":"Photo de",
+"Su dije está enlazado con":"Sa médaille est liée à",". Su ubicación se ve en la app Encontrar de Apple.":". Sa localisation s'affiche dans l'application Localiser d'Apple.","Abrir Find My":"Ouvrir Find My","Ayuda de Apple":"Aide Apple",". Su ubicación se ve en la app Localizador de Google.":". Sa localisation s'affiche dans l'application Localiser de Google.","Abrir Find Hub":"Ouvrir Find Hub","Ayuda de Google":"Aide Google","Todavía no has enlazado el localizador del dije. Cuando lo configures, funcionará con Apple Find My o con Google Find Hub (una sola red, la que elijas) y desde aquí podrás saltar directo a ver dónde está.":"Vous n'avez pas encore lié le traceur de la médaille. Lorsque vous le configurerez, il fonctionnera avec Apple Find My ou Google Find Hub (un seul réseau, celui que vous choisissez) et depuis ici vous pourrez accéder directement à sa localisation.",
+"Así lo ve quien escanea el QR del dije:":"Voici comment la personne qui scanne le QR de la médaille le voit :",
+"Dije activado":"Médaille activée","Código":"Code","dijes en tu pedido":"médailles dans votre commande","La foto y los datos iniciales han llegado de tu pedido de la landing, tal y como los pusiste al pedir.":"La photo et les données initiales proviennent de votre commande sur la page de commande, exactement comme vous les avez saisies.","Los datos iniciales han llegado de tu pedido. Cuando pongas su foto, será la misma que verá quien escanee el dije.":"Les données initiales proviennent de votre commande. Lorsque vous ajouterez sa photo, ce sera la même que verra la personne qui scanne la médaille.",
+"paseos":"promenades","comidas hoy":"repas aujourd'hui","energía (7 días)":"énergie (7 jours)","Próxima cita de salud":"Prochain rendez-vous de santé","¿Cómo está hoy?":"Comment va-t-il aujourd'hui ?","Energía":"Énergie","Apetito":"Appétit","Ánimo":"Humeur","Juguetón, mimoso…":"Joueur, câlin…","Peso hoy (kg)":"Poids aujourd'hui (kg)","Opcional":"Facultatif","Nota":"Note","Durmió genial, estrenó parque…":"A très bien dormi, a découvert un nouveau parc…","Registrar cómo está":"Enregistrer comment il va","Borrar registro":"Supprimer l'enregistrement","Hora de comer":"Heure du repas","Su plan:":"Son plan :","veces al día":"fois par jour","Registrar la comida de ahora":"Enregistrer le repas de maintenant","Otra comida":"Autre nourriture","Premio, lata…":"Friandise, boîte…","Cantidad":"Quantité","100 g":"100 g","Registrar esta comida":"Enregistrer ce repas","Escribe qué ha comido o la cantidad.":"Écrivez ce qu'il a mangé ou la quantité.","Borrar comida":"Supprimer le repas","Sus últimas poses":"Ses dernières poses","Ver álbum":"Voir l'album",
+"Paseo en marcha, a disfrutar":"Promenade en cours, profitez-en","El GPS de tu móvil va midiendo el recorrido. El dije no mide distancias: él solo ayuda a encontrar a":"Le GPS de votre téléphone mesure le parcours. La médaille ne mesure pas les distances : elle aide seulement à retrouver","si se pierde.":"s'il se perd.","Terminar paseo":"Terminer la promenade","Pulsa el botón, sal a la calle y la app medirá el recorrido y la distancia con el GPS de tu móvil.":"Touchez le bouton, sortez et l'application mesurera le parcours et la distance avec le GPS de votre téléphone.","Empezar el paseo":"Commencer la promenade","distancia total":"distance totale","tiempo de paseo":"temps de promenade","¿Paseo sin GPS? Añádelo a mano":"Promenade sans GPS ? Ajoutez-la à la main","Día":"Jour","Distancia (km)":"Distance (km)","Minutos":"Minutes","Por el río, con su amigo Toby…":"Le long de la rivière, avec son ami Toby…","Guardar paseo":"Enregistrer la promenade","Historial de aventuras":"Historique des aventures","Medido con GPS":"Mesuré par GPS","Añadido a mano":"Ajouté à la main","Borrar paseo":"Supprimer la promenade","Escribe la distancia del paseo en km para poder guardarlo.":"Saisissez la distance de la promenade en km pour pouvoir l'enregistrer.","Escribe cuántos minutos duró el paseo.":"Saisissez combien de minutes a duré la promenade.","Este dispositivo no tiene GPS disponible. Puedes añadir el paseo a mano aquí abajo.":"Cet appareil n'a pas de GPS disponible. Vous pouvez ajouter la promenade à la main ci-dessous.","No hemos podido usar tu ubicación. Revisa los permisos de ubicación y vuelve a intentarlo, o añade el paseo a mano.":"Nous n'avons pas pu utiliser votre localisation. Vérifiez les autorisations de localisation et réessayez, ou ajoutez la promenade à la main.",
+"Su equipo médico":"Son équipe médicale","Aún no has puesto su veterinario. Está en «Editar perfil», en Su perfil.":"Vous n'avez pas encore indiqué son vétérinaire. Cela se trouve dans « Modifier le profil », dans Son profil.","Peso de referencia:":"Poids de référence :","Anotar algo de salud":"Noter un événement de santé","¿Qué pasó? *":"Que s'est-il passé ? *","Vacuna de la rabia, revisión…":"Vaccin contre la rage, contrôle…","Fecha":"Date","Próxima vez":"Prochaine fois","Todo bien, un poco de sueño después…":"Tout va bien, un peu somnolent après…","Guardar en su historial":"Enregistrer dans son historique","Su historial":"Son historique","Próxima:":"Prochaine :","Escribe qué pasó: «Vacuna de la rabia», «Revisión anual»…":"Écrivez ce qui s'est passé : « Vaccin contre la rage », « Contrôle annuel »…","Borrar evento":"Supprimer l'événement","Vacuna":"Vaccin","Visita":"Visite","Peso":"Poids","Desparasitación":"Vermifuge",
+"Pie de foto (opcional)":"Légende (facultatif)","Su primer baño, menuda cara…":"Son premier bain, quelle tête…","Subir una foto":"Téléverser une photo","No se pudo subir la foto.":"La photo n'a pas pu être téléversée.","Aún no hay fotos por aquí":"Pas encore de photos ici","Sube la primera y empieza el álbum de sus mejores momentos.":"Téléversez la première et commencez l'album de ses meilleurs moments.","Borrar foto":"Supprimer la photo","El álbum de":"L'album de","Los paseos de":"Les promenades de",
+"La foto de su pedido":"La photo de sa commande",
+"Tarjeta escaneada: hemos traído el nombre, la especie y la red de":"Carte scannée : nous avons récupéré le nom, l'espèce et le réseau de","desde el enlace. Solo falta su foto.":"depuis le lien. Il ne manque que sa photo.","Pedido":"Commande","encontrado en este navegador: hemos cargado los datos y la foto que subiste en la landing. Revisa y pulsa Activar.":"trouvée dans ce navigateur : nous avons chargé les données et la photo téléversées sur la page de commande. Vérifiez-les et touchez Activer.","Escribe el nombre de tu mascota, el mismo que pusiste en el pedido.":"Saisissez le nom de votre animal, le même que celui de la commande.","No se pudo cargar la foto. Inténtalo otra vez.":"La photo n'a pas pu être chargée. Réessayez.","Tarjeta escaneada (código":"Carte scannée (code","). No hemos encontrado el pedido en este móvil: completa los datos de tu pedido aquí abajo y la app se crea al momento.":"). Nous n'avons pas trouvé la commande sur ce téléphone : complétez les données de votre commande ci-dessous et l'application sera créée immédiatement.","Tu cuenta y tus datos se han eliminado de este dispositivo. Cuando quieras volver, activa tu dije de nuevo desde su tarjeta.":"Votre compte et vos données ont été supprimés de cet appareil. Quand vous voudrez revenir, réactivez votre médaille depuis sa carte.","Tu copia se está descargando como «huellia-mis-datos.json».":"Votre copie se télécharge sous le nom « huellia-mis-datos.json ».","Datos de actividad borrados de este dispositivo. Tu perfil y tu dije siguen activos.":"Données d'activité effacées de cet appareil. Votre profil et votre médaille restent actifs.","Aceptación registrada en este dispositivo: Política de privacidad y Términos de uso, versión 1.0, el":"Acceptation enregistrée sur cet appareil : Politique de confidentialité et Conditions d'utilisation, version 1.0, le",
+"Política de privacidad (versión 1.0 · 3 de diciembre de 2026)":"Politique de confidentialité (version 1.0 · 3 décembre 2026)","Términos de uso (versión 1.0 · 3 de diciembre de 2026)":"Conditions d'utilisation (version 1.0 · 3 décembre 2026)",
+"1. Responsable":"1. Responsable","2. Qué datos tratamos":"2. Quelles données nous traitons","3. Dónde se guardan":"3. Où elles sont conservées","4. La localización del dije":"4. La localisation de la médaille","5. Para qué usamos los datos y con qué base":"5. Pourquoi nous utilisons les données et sur quelle base","6. Cuánto tiempo se conservan":"6. Durée de conservation","7. Tus derechos":"7. Vos droits","8. Menores":"8. Mineurs","9. Cambios en esta política":"9. Modifications de cette politique",
+"1. Qué es HUELLIA y aceptación":"1. Ce qu'est HUELLIA et acceptation","2. El dije y su localización: qué es y qué no es":"2. La médaille et sa localisation : ce qu'elle est et ce qu'elle n'est pas","3. Tu perfil público":"3. Votre profil public","4. Uso aceptable":"4. Utilisation acceptable","5. Los registros de salud no son consejo veterinario":"5. Les registres de santé ne sont pas un avis vétérinaire","6. Propiedad intelectual":"6. Propriété intellectuelle","7. Disponibilidad y cambios del servicio":"7. Disponibilité et modifications du service","8. Responsabilidad":"8. Responsabilité","9. Baja del servicio":"9. Résiliation du service","10. Ley aplicable":"10. Droit applicable",
+"HUELLIA es una marca de WeLux Digital Services S.à r.l-S, con domicilio en Luxemburgo (Unión Europea). Para cualquier cuestión de privacidad puedes escribirnos a través de los canales de contacto indicados en la confirmación de tu pedido o en la tienda donde adquiriste el dije, indicando tu código de activación.":"HUELLIA est une marque de WeLux Digital Services S.à r.l-S, domiciliée au Luxembourg (Union européenne). Pour toute question de confidentialité, vous pouvez nous écrire via les canaux de contact indiqués dans la confirmation de votre commande ou dans la boutique où vous avez acheté la médaille, en indiquant votre code d'activation.",
+"Perfil de tu mascota:":"Profil de votre animal :","nombre, especie, raza, fecha de nacimiento, sexo, peso, descripción y su foto.":"nom, espèce, race, date de naissance, sexe, poids, description et sa photo.",
+"Datos que tú decides publicar en el QR:":"Données que vous choisissez de publier sur le QR :","tu nombre, tu teléfono de contacto y tu mensaje por si se pierde. Son los únicos datos visibles para quien escanee el dije.":"votre nom, votre téléphone de contact et votre message en cas de perte. Ce sont les seules données visibles pour la personne qui scanne la médaille.",
+"Datos de uso que registras tú:":"Données d'utilisation que vous enregistrez :","paseos (distancia, duración y, solo si activas el GPS, el recorrido medido por tu móvil), historial de salud, comidas, registros de vitalidad y las fotos de su álbum.":"promenades (distance, durée et, uniquement si vous activez le GPS, le parcours mesuré par votre téléphone), historique de santé, repas, registres de vitalité et photos de son album.",
+"Datos del pedido:":"Données de la commande :","el código de activación y los datos que la tienda guardó en este navegador al confirmar tu compra (incluida la dirección de envío), usados únicamente para activar la app desde tu tarjeta. La dirección de envío nunca se muestra en el perfil público.":"le code d'activation et les données que la boutique a enregistrées dans ce navigateur lors de la confirmation de votre achat (y compris l'adresse de livraison), utilisés uniquement pour activer l'application depuis votre carte. L'adresse de livraison n'apparaît jamais sur le profil public.",
+"Datos de salud de la mascota:":"Données de santé de l'animal :","veterinario, teléfono de la clínica, alergias, condiciones y medicación, solo si los rellenas.":"vétérinaire, téléphone de la clinique, allergies, affections et médication, uniquement si vous les remplissez.",
+"En esta versión de la app, tu perfil y tus registros viven en tu propio dispositivo (en la memoria de la app durante su uso y, en el caso del pedido, en el almacenamiento local de tu navegador). HUELLIA no recibe ni almacena en servidores propios el contenido de tu perfil, tus paseos, tu historial de salud ni tus fotos. Si desinstalas la app o borras los datos del navegador, esa información desaparece de este dispositivo.":"Dans cette version de l'application, votre profil et vos registres vivent sur votre propre appareil (dans la mémoire de l'application pendant son utilisation et, pour la commande, dans le stockage local de votre navigateur). HUELLIA ne reçoit ni ne conserve sur ses propres serveurs le contenu de votre profil, de vos promenades, de votre historique de santé ni de vos photos. Si vous désinstallez l'application ou effacez les données du navigateur, ces informations disparaissent de cet appareil.",
+"El dije se localiza por Bluetooth a través de la red que elegiste al configurarlo: Apple Find My o Google Find Hub (una sola red por dije). Esa localización la prestan Apple o Google con sus propias cuentas y bajo sus propias políticas de privacidad; HUELLIA no accede a la posición de tu dije. La ubicación de los paseos, en cambio, la mide el GPS de tu móvil solo mientras un paseo está en marcha, y nunca en segundo plano.":"La médaille est localisée par Bluetooth via le réseau que vous avez choisi lors de sa configuration : Apple Find My ou Google Find Hub (un seul réseau par médaille). Cette localisation est fournie par Apple ou Google avec leurs propres comptes et selon leurs propres politiques de confidentialité ; HUELLIA n'accède pas à la position de votre médaille. La localisation des promenades, en revanche, est mesurée par le GPS de votre téléphone uniquement pendant qu'une promenade est en cours, et jamais en arrière-plan.",
+"Usamos los datos únicamente para que la app funcione: mostrar el perfil público del QR, activar tu dije, y guardar tus paseos, salud, comidas y fotos. La base es la ejecución del servicio que nos pides y, para la ubicación durante un paseo y para las fotos que eliges, tu consentimiento, que puedes retirar denegando el permiso en tu dispositivo o borrando los datos. No vendemos datos, no los cedemos a terceros con fines comerciales, no mostramos publicidad y no usamos tus datos para rastrearte entre apps o sitios de terceros.":"Nous utilisons les données uniquement pour que l'application fonctionne : afficher le profil public du QR, activer votre médaille et enregistrer vos promenades, votre santé, vos repas et vos photos. La base est l'exécution du service que vous nous demandez et, pour la localisation pendant une promenade et pour les photos que vous choisissez, votre consentement, que vous pouvez retirer en refusant l'autorisation sur votre appareil ou en effaçant les données. Nous ne vendons pas de données, nous ne les cédons pas à des tiers à des fins commerciales, nous n'affichons pas de publicité et nous n'utilisons pas vos données pour vous suivre entre applications ou sites tiers.",
+"Los datos se conservan en tu dispositivo mientras no los borres. Tú decides cuándo: en «Tus datos y tu cuenta», justo debajo, puedes borrar los datos de actividad conservando el perfil, o eliminar la cuenta entera.":"Les données sont conservées sur votre appareil tant que vous ne les effacez pas. C'est vous qui décidez quand : dans « Vos données et votre compte », juste en dessous, vous pouvez effacer les données d'activité en conservant le profil, ou supprimer le compte entier.",
+"Acceso y portabilidad:":"Accès et portabilité :","descarga una copia de todo lo que la app guarda de ti en formato JSON, desde «Tus datos y tu cuenta».":"téléchargez une copie de tout ce que l'application conserve sur vous au format JSON, depuis « Vos données et votre compte ».",
+"Rectificación:":"Rectification :","corrige cualquier dato en «Editar perfil».":"corrigez toute donnée dans « Modifier le profil ».",
+"Supresión:":"Effacement :","borra tus datos de actividad o elimina tu cuenta desde esta misma pantalla, sin escribirnos.":"effacez vos données d'activité ou supprimez votre compte depuis cet écran même, sans nous écrire.",
+"Oposición y limitación:":"Opposition et limitation :","para cualquier otro ejercicio de derechos, o si crees que un dato del perfil público debe retirarse, contacta con nosotros indicando tu código de activación. También puedes reclamar ante la autoridad de protección de datos de tu país (en Luxemburgo, la CNPD).":"pour tout autre exercice de vos droits, ou si vous estimez qu'une donnée du profil public doit être retirée, contactez-nous en indiquant votre code d'activation. Vous pouvez également réclamer auprès de l'autorité de protection des données de votre pays (au Luxembourg, la CNPD).",
+"La app está dirigida a personas adultas que cuidan de una mascota. Si un menor usa la app, lo hace bajo la responsabilidad de sus progenitores o tutores, que son quienes deben rellenar los datos de contacto del perfil público.":"L'application s'adresse aux adultes qui s'occupent d'un animal. Si un mineur utilise l'application, il le fait sous la responsabilité de ses parents ou tuteurs, qui doivent remplir les coordonnées du profil public.",
+"Si esta política cambia, publicaremos la nueva versión en esta misma pantalla con su número de versión y su fecha, y los cambios importantes se anunciarán dentro de la app antes de aplicarse.":"Si cette politique change, nous publierons la nouvelle version sur cet écran même avec son numéro de version et sa date, et les changements importants seront annoncés dans l'application avant leur application.",
+"HUELLIA es un dije identificativo con código QR y localizador Bluetooth para mascotas, acompañado de esta aplicación. Al activar un dije, crear un perfil o usar la app, aceptas esta política de privacidad y estos términos. Si no estás de acuerdo, no uses la app y puedes eliminar tu cuenta desde esta pantalla en cualquier momento.":"HUELLIA est une médaille d'identification avec code QR et traceur Bluetooth pour animaux, accompagnée de cette application. En activant une médaille, en créant un profil ou en utilisant l'application, vous acceptez cette politique de confidentialité et ces conditions. Si vous n'êtes pas d'accord, n'utilisez pas l'application et vous pouvez supprimer votre compte depuis cet écran à tout moment.",
+"El dije no es un GPS en tiempo real. Su posición se estima por Bluetooth cuando un dispositivo de la red elegida (Apple Find My o Google Find Hub) pasa cerca, por lo que puede haber retrasos, zonas sin cobertura y márgenes de error. HUELLIA no garantiza la localización de una mascota perdida ni sustituye las medidas razonables de cuidado y vigilancia de tu animal.":"La médaille n'est pas un GPS en temps réel. Sa position est estimée par Bluetooth lorsqu'un appareil du réseau choisi (Apple Find My ou Google Find Hub) passe à proximité, il peut donc y avoir des retards, des zones sans couverture et des marges d'erreur. HUELLIA ne garantit pas la localisation d'un animal perdu et ne remplace pas les mesures raisonnables de soin et de surveillance de votre animal.",
+"Quien escanee el QR del dije verá el nombre y la foto de tu mascota, tu teléfono de contacto y tu mensaje. Eres responsable de que esos datos sean veraces y estén actualizados: de ellos depende que quien encuentre a tu mascota pueda localizarte. No publiques datos de contacto de terceras personas sin su permiso.":"La personne qui scanne le QR de la médaille verra le nom et la photo de votre animal, votre téléphone de contact et votre message. Vous êtes responsable de l'exactitude et de la mise à jour de ces données : c'est d'elles que dépend la possibilité pour la personne qui trouve votre animal de vous joindre. Ne publiez pas les coordonnées de tiers sans leur autorisation.",
+"La app es para el cuidado de tus propias mascotas. No está permitido usarla para fines ilícitos, para suplantar a otra persona, ni intentar acceder a perfiles o dijes ajenos. Podemos desactivar un código de activación si se usa de forma fraudulenta.":"L'application est destinée au soin de vos propres animaux. Il est interdit de l'utiliser à des fins illicites, pour usurper l'identité d'une autre personne ou pour tenter d'accéder aux profils ou médailles d'autrui. Nous pouvons désactiver un code d'activation s'il est utilisé de manière frauduleuse.",
+"El historial de salud, la alimentación y la vitalidad son tus notas personales de seguimiento. No constituyen diagnóstico ni consejo veterinario y no sustituyen la atención de un profesional.":"L'historique de santé, l'alimentation et la vitalité sont vos notes personnelles de suivi. Ils ne constituent ni un diagnostic ni un avis vétérinaire et ne remplacent pas les soins d'un professionnel.",
+"La marca HUELLIA, el diseño del dije y de la app y sus contenidos pertenecen a WeLux Digital Services S.à r.l-S. Las fotos que subes siguen siendo tuyas; al ponerlas en el perfil nos autorizas solo a mostrarlas en el dije y en la app para prestarte el servicio.":"La marque HUELLIA, le design de la médaille et de l'application et leurs contenus appartiennent à WeLux Digital Services S.à r.l-S. Les photos que vous téléversez restent les vôtres ; en les plaçant sur le profil, vous nous autorisez uniquement à les afficher sur la médaille et dans l'application pour vous fournir le service.",
+"Podemos mejorar o modificar la app y estos términos; los cambios de los términos se publicarán en esta pantalla con nueva versión y fecha. Si un cambio es importante, se anunciará dentro de la app.":"Nous pouvons améliorer ou modifier l'application et ces conditions ; les modifications des conditions seront publiées sur cet écran avec une nouvelle version et une nouvelle date. Si un changement est important, il sera annoncé dans l'application.",
+"Nada en estos términos limita los derechos que la normativa de consumo de la Unión Europea te reconoce. Dentro de lo que la ley permite, HUELLIA responde de los daños causados por un defecto del dije o de la app, pero no de la pérdida de una mascota ni de la exactitud de la posición mostrada por las redes de Apple o de Google, que prestan terceros.":"Rien dans ces conditions ne limite les droits que le droit de la consommation de l'Union européenne vous reconnaît. Dans la limite de ce que la loi permet, HUELLIA répond des dommages causés par un défaut de la médaille ou de l'application, mais pas de la perte d'un animal ni de l'exactitude de la position affichée par les réseaux d'Apple ou de Google, fournis par des tiers.",
+"Puedes dejar de usar la app cuando quieras y eliminar tu cuenta y tus datos desde «Tus datos y tu cuenta», sin coste y sin permanencia. La foto impresa bajo la resina de tu dije no cambia con la baja; si quieres que el QR de tu dije deje de mostrar tu perfil, contacta con nosotros con tu código de activación.":"Vous pouvez cesser d'utiliser l'application quand vous le souhaitez et supprimer votre compte et vos données depuis « Vos données et votre compte », sans frais et sans engagement. La photo imprimée sous la résine de votre médaille ne change pas lors de la résiliation ; si vous souhaitez que le QR de votre médaille cesse d'afficher votre profil, contactez-nous avec votre code d'activation.",
+"Estos términos se rigen por la ley de Luxemburgo, sin perjuicio de las normas imperativas de protección al consumidor del país de la Unión Europea donde residas.":"Ces conditions sont régies par le droit luxembourgeois, sans préjudice des règles impératives de protection du consommateur du pays de l'Union européenne où vous résidez."
+};
+
+var DICTS={en:EN,fr:FR};
+var LOCALES={es:"es-ES",en:"en-GB",fr:"fr-FR"};
+var cur="es";
+var origText=new WeakMap();
+var origAttr=new WeakMap();
+var MONTHS_L={en:{enero:"January",febrero:"February",marzo:"March",abril:"April",mayo:"May",junio:"June",julio:"July",agosto:"August",septiembre:"September",octubre:"October",noviembre:"November",diciembre:"December"},fr:{enero:"janvier",febrero:"février",marzo:"mars",abril:"avril",mayo:"mai",junio:"juin",julio:"juillet",agosto:"août",septiembre:"septembre",octubre:"octobre",noviembre:"novembre",diciembre:"décembre"}};
+var MONTHS_S={en:{ene:"Jan",feb:"Feb",mar:"Mar",abr:"Apr",may:"May",jun:"Jun",jul:"Jul",ago:"Aug",sept:"Sep",oct:"Oct",nov:"Nov",dic:"Dec"},fr:{ene:"janv.",feb:"févr.",mar:"mars",abr:"avr.",may:"mai",jun:"juin",jul:"juil.",ago:"août",sept:"sept.",oct:"oct.",nov:"nov.",dic:"déc."}};
+function trPatterns(t,lang){
+  var d=DICTS[lang]; if(!d) return null;
+  var m;
+  function L(es){ return d[es]!==undefined?d[es]:es; }
+  if(m=t.match(/^Editar el perfil de (.+)$/)) return (lang==="en"?"Edit the profile of ":"Modifier le profil de ")+m[1];
+  if(m=t.match(/^¿Cómo está (.+) hoy\?$/)) return (lang==="en"?"How is "+m[1]+" today?":"Comment va "+m[1]+" aujourd'hui ?");
+  if(m=t.match(/^Los paseos de (.+)$/)) return (lang==="en"?"The walks of ":"Les promenades de ")+m[1];
+  if(m=t.match(/^Salud de (.+)$/)) return (lang==="en"?"Health of ":"Santé de ")+m[1];
+  if(m=t.match(/^El álbum de (.+)$/)) return (lang==="en"?"The album of ":"L'album de ")+m[1];
+  if(m=t.match(/^(\d+) paseos$/)) return m[1]+" "+(lang==="en"?"walks":"promenades");
+  if(m=t.match(/^(\d+) años y (\d+) meses$/)) return lang==="en"?m[1]+" years and "+m[2]+" months":m[1]+" ans et "+m[2]+" mois";
+  if(m=t.match(/^(\d+) años$/)) return lang==="en"?m[1]+" years":m[1]+" ans";
+  if(m=t.match(/^(\d+) meses$/)) return lang==="en"?m[1]+" months":m[1]+" mois";
+  if(t==="cachorro") return lang==="en"?"puppy":"chiot";
+  if(m=t.match(/^✓ Dije activado · Código (.+?) · (\d+) dijes en tu pedido$/)) return (lang==="en"?"✓ Tag activated · Code ":"✓ Médaille activée · Code ")+m[1]+" · "+m[2]+" "+(lang==="en"?"tags in your order":"médailles dans votre commande");
+  if(m=t.match(/^✓ Dije activado · Código (.+)$/)) return (lang==="en"?"✓ Tag activated · Code ":"✓ Médaille activée · Code ")+m[1];
+  if(t==="✓ Dije activado") return lang==="en"?"✓ Tag activated":"✓ Médaille activée";
+  if(m=t.match(/^✓ Pedido (.+) encontrado en este navegador: hemos cargado los datos y la foto que subiste en la landing\. Revisa y pulsa Activar\.$/)) return (lang==="en"?"✓ Order ":"✓ Commande ")+m[1]+(lang==="en"?" found in this browser: we have loaded the details and photo you uploaded on the landing page. Check them and tap Activate.":" trouvée dans ce navigateur : nous avons chargé les données et la photo téléversées sur la page de commande. Vérifiez-les et touchez Activer.");
+  if(m=t.match(/^✓ Tarjeta escaneada: hemos traído el nombre, la especie y la red de (.+) desde el enlace\. Solo falta su foto\.$/)) return (lang==="en"?"✓ Card scanned: we have brought the name, species and network of ":"✓ Carte scannée : nous avons récupéré le nom, l'espèce et le réseau de ")+m[1]+(lang==="en"?" from the link. Only their photo is missing.":" depuis le lien. Il ne manque que sa photo.");
+  if(m=t.match(/^✓ Tarjeta escaneada \(código (.+)\)\. No hemos encontrado el pedido en este móvil: completa los datos de tu pedido aquí abajo y la app se crea al momento\.$/)) return (lang==="en"?"✓ Card scanned (code ":"✓ Carte scannée (code ")+m[1]+(lang==="en"?"). We could not find the order on this phone: complete your order details below and the app will be created right away.":"). Nous n'avons pas trouvé la commande sur ce téléphone : complétez les données de votre commande ci-dessous et l'application sera créée immédiatement.");
+  if(m=t.match(/^✓ Aceptación registrada en este dispositivo: Política de privacidad y Términos de uso, versión 1\.0, el (.+)\.$/)) return (lang==="en"?"✓ Acceptance recorded on this device: Privacy Policy and Terms of Use, version 1.0, on ":"✓ Acceptation enregistrée sur cet appareil : Politique de confidentialité et Conditions d'utilisation, version 1.0, le ")+m[1]+".";
+  if(m=t.match(/^Llamar a (.+)$/)) return (lang==="en"?"Call ":"Appeler ")+m[1];
+  if(m=t.match(/^Veterinario: (.+)$/)) return (lang==="en"?"Vet: ":"Vétérinaire : ")+m[1];
+  if(m=t.match(/^Foto de (.+)$/)) return (lang==="en"?"Photo of ":"Photo de ")+m[1];
+  if(m=t.match(/^Próxima: (.+)$/)) return (lang==="en"?"Next: ":"Prochaine : ")+trDate(m[1],lang);
+  if(m=t.match(/^Energía: (\d+) de 5$/)) return (lang==="en"?"Energy: ":"Énergie : ")+m[1]+(lang==="en"?" of 5":" sur 5");
+  if(m=t.match(/^Apetito: (\d+) de 5$/)) return (lang==="en"?"Appetite: ":"Appétit : ")+m[1]+(lang==="en"?" of 5":" sur 5");
+  if(m=t.match(/^(\d+) de (\w+) de (\d+)$/)){ var mo=MONTHS_L[lang][m[2].toLowerCase()]; if(mo) return lang==="en"?m[1]+" "+mo+" "+m[3]:m[1]+" "+mo+" "+m[3]; }
+  if(m=t.match(/^(\d+) (ene|feb|mar|abr|may|jun|jul|ago|sept|oct|nov|dic)(.*)$/)){ var ms=MONTHS_S[lang][m[2]]; if(ms) return m[1]+" "+ms+m[3]; }
+  return null;
+}
+function trDate(s,lang){ var p=trPatterns(s,lang); return p||s; }
+function translateStr(src,lang){
+  if(lang==="es"||!src) return src;
+  var lead=src.match(/^\s*/)[0], trail=src.match(/\s*$/)[0];
+  var t=src.trim(); if(!t) return src;
+  var d=DICTS[lang];
+  var out=null;
+  if(d && Object.prototype.hasOwnProperty.call(d,t)) out=d[t];
+  if(out===null||out===undefined) out=trPatterns(t,lang);
+  if(out===null||out===undefined){
+    if(t.indexOf("Su plan: ")===0){ out=(lang==="en"?"Their plan: ":"Son plan : ")+t.slice(9).split(" veces al día").join(lang==="en"?" times a day":" fois par jour"); }
+    else if(t.indexOf("✓ ")===0){ out=t; }
+    else if(lang==="en" && /^[\d]+,[\d]+ (m|km)/.test(t)){ out=t.replace(",","."); }
+    else if(t.indexOf(" veces al día")>-1){ out=t.split(" veces al día").join(lang==="en"?" times a day":" fois par jour"); }
+  }
+  if(out===null||out===undefined) return src;
+  return lead+out+trail;
+}
+var applying=false;
+function applyTo(root,lang){
+  if(!root) return;
+  var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+    if(!n.parentElement) return NodeFilter.FILTER_REJECT;
+    var tag=n.parentElement.tagName;
+    if(tag==="SCRIPT"||tag==="STYLE") return NodeFilter.FILTER_REJECT;
+    if(!n.nodeValue||!n.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+    return NodeFilter.FILTER_ACCEPT;
+  }});
+  var nodes=[]; var n; while(n=walker.nextNode()) nodes.push(n);
+  nodes.forEach(function(node){
+    if(!origText.has(node)) origText.set(node,node.nodeValue);
+    var orig=origText.get(node);
+    var val=lang==="es"?orig:translateStr(orig,lang);
+    if(node.nodeValue!==val) node.nodeValue=val;
+  });
+  var els=[];
+  if(root.querySelectorAll) { els=Array.prototype.slice.call(root.querySelectorAll("[placeholder],[alt],[aria-label],[title]")); if(root.hasAttribute&&(root.hasAttribute("placeholder")||root.hasAttribute("alt")||root.hasAttribute("aria-label"))) els.push(root); }
+  els.forEach(function(el){
+    if(!origAttr.has(el)) origAttr.set(el,{});
+    var store=origAttr.get(el);
+    ["placeholder","alt","aria-label","title"].forEach(function(attr){
+      if(el.hasAttribute(attr)){
+        if(!(attr in store)) store[attr]=el.getAttribute(attr);
+        var orig=store[attr];
+        var val=lang==="es"?orig:translateStr(orig,lang);
+        if(el.getAttribute(attr)!==val) el.setAttribute(attr,val);
+      }
+    });
+  });
+}
+function applyAll(lang){
+  applying=true;
+  applyTo(document.body,lang);
+  document.documentElement.lang=lang;
+  document.title= lang==="en"?"HUELLIA App": lang==="fr"?"Application HUELLIA":"App HUELLIA";
+  applying=false;
+}
+function setLang(lang){
+  cur=lang; window.__HLANG=lang; window.__HL_LOCALE=LOCALES[lang]||"es-ES";
+  document.querySelectorAll(".lang-switch button").forEach(function(b){ b.classList.toggle("on",b.getAttribute("data-lang")===lang); });
+  applyAll(lang);
+}
+document.querySelectorAll(".lang-switch button").forEach(function(b){
+  b.addEventListener("click",function(){ setLang(b.getAttribute("data-lang")); });
+});
+var mo=new MutationObserver(function(muts){
+  if(applying||cur==="es") return;
+  var targets=[];
+  muts.forEach(function(mu){
+    mu.addedNodes.forEach(function(nd){ if(nd.nodeType===1||nd.nodeType===3) targets.push(nd); });
+    if(mu.type==="characterData"&&mu.target) targets.push(mu.target.parentElement||mu.target);
+  });
+  if(!targets.length) return;
+  applying=true;
+  targets.forEach(function(t){ if(t.nodeType===3){ var p=t.parentElement; if(p) applyTo(p,cur); } else applyTo(t,cur); });
+  applying=false;
+});
+mo.observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
+</script>
+
 </body>
 </html>
