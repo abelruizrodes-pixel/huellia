@@ -2,8 +2,8 @@
 
 **HUELLIA** es un dije localizador para mascotas: un único dispositivo tipo AirTag con acabado premium que cuelga del collar como una medalla, visible.
 
-- **Cara frontal:** la foto de la mascota protegida bajo una cúpula de resina transparente.
-- **Cara trasera:** un código QR grabado a láser que abre el perfil de la mascota en la app.
+- **Cara frontal:** su QR único grabado a láser, que abre el perfil de la mascota en la app.
+- **Cara trasera:** lisa, sin foto impresa ni cúpula de resina.
 - **Talla única:** disco de 32 mm para todos — perros grandes y pequeños, y gatos.
 - **PVP: 59 €** (envío aparte, según el país de destino).
 
